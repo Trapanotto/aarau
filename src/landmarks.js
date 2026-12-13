@@ -298,7 +298,7 @@ function gate(mesh, { uv, block, lights }) {
   dorm.plane(0, 11.21, 0.694, 0.678, 0.591, M.glass, 0x928678);
   hip(dorm, 11.68, 0.588, 0.802, 12.21, 0.144, 0.561, M.roof, 0x817c78);
 }
-function arcade(mesh, { uv, block }) {
+function arcade(mesh, { uv, block, catalog }) {
   const f = new Frame(mesh, -1.48, 0.285, 15.58, 0.248, 0.9688);
   f.box(0, 1.421, 0, 9.31, 3.314, 1.895, M.plaster, 0xf6edd6);
   block(f, 0, 0, 9.31, 1.895);
@@ -325,7 +325,8 @@ function arcade(mesh, { uv, block }) {
     w.box(x, 3, 0, 0.386, 0.179, 0.386, M.granite, trimColor);
     block(w, x, 0, 0.296, 0.296);
   }
-  w.plane(0, 3.681, 0.378, 2.92, 0.518, M.sign, 0xffffff, uv.sign11);
+  const kiosk = catalog.shops.find((row) => row.building === 527);
+  if (kiosk) g.plane(1.15, 2.835, 1.116, 3.19, 0.439, 26, 0xffffff, uv['osm' + kiosk.id]);
 }
 const trimColor = 0xafa992;
 export function landmarks(mesh, world) {
@@ -429,20 +430,20 @@ function innerGate(mesh, { uv, colliders, lights }) {
   ]);
   lock.box(0, 1.535, 0.021, 3.419, 3.471, 0.256, M.plaster, 0xe8dfd2);
   lock.plane(0, 1.533, 0.184, 2.568, 3.214, 35, 0xffffff, photoUV(5, 565, 1028, 747, 857));
-  lock.plane(0, 3.794, 0.252, 2.124, 0.899, 35, 0xffffff, photoUV(5, 590, 828, 729, 762));
+  lock.plane(0, 3.794, 0.252, 2.124, 0.592, 26, 0xffffff, uv.store95);
   const passage = side([-15.99, -38.06], [-19.31, -35.81]);
   passage.box(0, 3.428, 0.098, 4.056, 0.795, 0.331, M.granite, 0xbac7bf);
-  passage.plane(0, 3.471, 0.282, 3.119, 0.455, 41, 0xffffff, photoUV(11, 908, 462, 1005, 446));
+  passage.plane(0, 3.471, 0.282, 3.119, 0.455, 26, 0xffffff, uv.store571);
   for (const s of [-1, 1]) passage.box(1.762 * s, 1.47, 0.083, 0.528, 3.41, 0.443, M.granite, 0xbac7bf);
   for (let j = 0; j < 24; j++) {
     const p = (k, top) => [(k - 12) * 0.128, top ? 3.09 : 2.445 + 0.594 * sin((k * PI) / 24), 0.246];
     passage.face(p(j, 0), p(j + 1, 0), p(j + 1, 1), p(j, 1), M.granite, 0xbac7bf);
   }
-  passage.plane(0, 6.718, 0.151, 3.65, 0.582, 41, 0xffffff, photoUV(11, 864, 388, 1017, 364));
+
   const corner = side([-19.31, -35.81], [-14.1, -28.68]);
   for (const x of [-3.21, -1.07, 1.07, 3.21])
     for (const y of [5.189, 8.326, 10.62]) windowUnit(corner, x, y, 1.014, 1.497, 0, uv, false);
-  business(corner, 8.613, 3.313, 293, uv);
+  business(corner, 8.613, 3.313, 571, uv);
 
   for (const x of [-4.161, 4.161]) corner.box(x, 7.253, 0.076, 0.314, 8.226, 0.191, M.granite, limestone);
   const east = new Frame(mesh, -6.984, 0, -21.13, 0.883, -0.469);

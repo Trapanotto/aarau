@@ -8,6 +8,9 @@ for (const name of readdirSync('public/assets')) {
   const input = readFileSync('public/assets/' + name);
   assets[name] = (name.endsWith('.jpg') ? input : gzipSync(input, { level: 9 })).toString('base64');
 }
+for (const name of readdirSync('public/region')) {
+  assets['region/' + name] = readFileSync('public/region/' + name).toString('base64');
+}
 const app = await build({
   entryPoints: ['src/main.js'],
   write: false,

@@ -1,3 +1,4 @@
+import { initMap } from './map.js';
 import { sources } from './photos.js';
 import { createEngine } from './engine.js';
 import { Player } from './player.js';
@@ -27,7 +28,7 @@ for (const { title, by, version } of sources) {
 }
 const canvas = $('#view'),
   audio = new Soundscape();
-const settings = { weather: 0, camera: 1, quality: 1, sensitivity: 1 };
+const settings = { weather: 2, camera: 1, quality: 1, sensitivity: 1 };
 const weather = [
   ['Nach dem Regen', 'rain'],
   ['Bewölkt', 'cloud'],
@@ -81,7 +82,7 @@ weather.forEach(([label, icon], index) => {
   b.onclick = () => setLight(index);
   $('#presets').appendChild(b);
 });
-setLight(0);
+setLight(settings.weather);
 $('#back').onclick = () => setLight(settings.weather - 1);
 $('#forward').onclick = () => setLight(settings.weather + 1);
 for (let name of ['camera', 'quality', 'sensitivity']) {
@@ -147,7 +148,7 @@ function play() {
     notify(
       touch
         ? 'Links gehen · Rechts umsehen · Doppeltippen für Pause'
-        : 'W A S D  zum Gehen   ·   Maus zum Umsehen   ·   Esc für Pause',
+        : 'WASD gehen  ·  Leertaste springen  ·  F fliegen  ·  M Stadtkarte  ·  Esc Pause',
       3400,
     );
   }
@@ -166,6 +167,27 @@ function play() {
     }
   }
 }
+let showMap;
+function openMap() {
+  if (!player) return;
+  if (state !== 'menu') pause();
+  showMap();
+}
+function toggleFlight() {
+  if (!player) return;
+  if (!player.toggleFlight()) {
+    notify('Zum Landen näher an eine Strasse fliegen.');
+    return;
+  }
+  $('#flight').setAttribute('aria-pressed', String(player.flying));
+  if (state === 'walking')
+    notify(
+      player.flying ? 'Flugmodus · Leertaste hoch · Q runter · F landen' : 'Zu Fuss · Leertaste zum Springen',
+      2500,
+    );
+}
+$('#flight').onclick = toggleFlight;
+$('#showMap').onclick = openMap;
 $('#settings').onclick = pause;
 $('#start').onclick = $('#resume').onclick = play;
 $('#closeMenu').onclick = () => (started ? play() : setState('home'));
@@ -173,6 +195,7 @@ $('#reset').onclick = () => {
   clearInput();
   audio.pause();
   player.reset();
+  $('#flight').setAttribute('aria-pressed', 'false');
   started = false;
   setState('home');
 };
@@ -187,8 +210,24 @@ document.addEventListener('mousemove', (e) => {
     player.look(e.movementX, e.movementY, settings.sensitivity);
 });
 window.addEventListener('keydown', (e) => {
-  if (credits.open) return;
-  if (e.ctrlKey || e.altKey || e.metaKey || state === 'loading') return;
+  if (credits.open || $('#cityMap').open) return;
+  if (e.altKey || e.metaKey || state === 'loading') return;
+  if (state === 'walking' && player.flying && ['ControlLeft', 'ControlRight'].includes(e.code)) {
+    e.preventDefault();
+    keys.add(e.code);
+    return;
+  }
+  if (e.ctrlKey) return;
+  if (e.code === 'KeyM' && !e.repeat) {
+    e.preventDefault();
+    openMap();
+    return;
+  }
+  if (e.code === 'KeyF' && !e.repeat && state !== 'home') {
+    e.preventDefault();
+    toggleFlight();
+    return;
+  }
   if (e.code === 'Escape' || e.code === 'KeyP') {
     if (e.repeat) return;
     if (state === 'walking') pause();
@@ -199,6 +238,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (state === 'home' && e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) play();
   if (state !== 'walking') return;
+  if (e.code === 'Space' && !e.repeat) player.jump();
   keys.add(e.code);
   if (e.code.startsWith('Arrow') || e.code === 'Tab' || e.code === 'Space') e.preventDefault();
 });
@@ -258,7 +298,7 @@ function frame(now) {
   if (state === 'walking') {
     const boundary = player.update(dt, keys, stick, settings);
     if (boundary && elapsed > nextWarning) {
-      notify('Hier endet der begehbare Altstadtausschnitt.');
+      notify('Hier verläuft ein Gewässer oder die Stadtgrenze.');
       nextWarning = elapsed + 5;
     }
   } else if (now * 0.001 - lastRender < 0.065) {
@@ -282,6 +322,15 @@ function frame(now) {
 try {
   engine = await createEngine(canvas, (value) => ($('#progress i').style.width = value * 100 + '%'));
   player = new Player(engine.world, audio);
+  showMap = initMap(player, (x, z, yaw, pitch) => {
+    player.place(x, z, yaw);
+    if (!player.flying) player.pitch = player.lookPitch = pitch;
+    started = true;
+    transitionStart = -2;
+    $('#reset').style.display = 'inline-flex';
+    $('#resume span').textContent = 'Weitergehen';
+    play();
+  });
   engine.render(player.camera(0, settings, true), 0, 0.016, settings);
   $('#progress i').style.width = '100%';
   setState('home');

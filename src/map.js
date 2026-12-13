@@ -1,0 +1,215 @@
+// World metres relative to the Obertorturm. Labels also act as teleport targets.
+export const places = [
+  ['Obertorturm', 11, 51, -0.298, 0.292],
+  ['Rathausgasse', -42, -62, 2.54, 0.198],
+  ['Vordere Vorstadt', 13, 65, 1.99, 0.255],
+  ['Aarebrücke', -179, -356, -0.482, 0.068],
+  ['Bahnhof', 531, 20, 1.31, 0.11],
+  ['Schachen', -561, -119, -2.12, 0.089],
+  ['Telli', 761, -547, 1.067, 0.148],
+  ['Rohr', 3286, -1426, 1.594, 0.11],
+  ['Gönhard', 528, 567, 2.427, 0.135],
+  ['Zelgli', -33, 744, -2.047, 0.137],
+  ['Auenwald', 3837, -1710, -2.23, 0.105],
+];
+
+const scale = 0.218,
+  left = -1600,
+  top = -2520;
+const sx = (x) => (x - left) * scale,
+  sy = (z) => (z - top) * scale;
+
+export function initMap(player, go) {
+  const dialog = document.querySelector('#cityMap'),
+    canvas = document.querySelector('#mapView'),
+    c = canvas.getContext('2d');
+  const { region } = player.world;
+  let bitmap;
+  function drawBase() {
+    const w = canvas.width,
+      h = canvas.height;
+    const data = c.createImageData(w, h);
+    const colors = [
+      [64, 79, 85],
+      [35, 81, 69],
+      [63, 103, 85],
+      [48, 134, 175],
+      [130, 123, 115],
+      [96, 107, 110],
+      [147, 156, 155],
+      [193, 193, 175],
+      [194, 195, 184],
+    ];
+    for (let i = 0; i < w * h; i++) {
+      const x = left + (i % w) / scale,
+        z = top + Math.floor(i / w) / scale;
+      const v = region.sample(x, z),
+        color = colors[v % 128] || colors[0];
+      const slope = region.altitude(x - 6, z - 6) - region.altitude(x + 6, z + 6);
+      const light = (v < 128 ? 0.448 : 0.99) * (1 + 0.028 * clampSlope(slope));
+      for (let j = 0; j < 3; j++) data.data[i * 4 + j] = color[j] * light;
+      data.data[i * 4 + 3] = 255;
+    }
+    c.putImageData(data, 0, 0);
+    c.strokeStyle = '#e6ede63b';
+    c.lineWidth = 1.5;
+    c.beginPath();
+    for (const cell of region.cells.values())
+      for (const { edges, ox, oz } of cell.buildings) {
+        if (region.sample(ox + edges[0] / 50, oz + edges[1] / 50) < 128) continue;
+        for (let i = 0; i < edges.length; i += 4) {
+          c.moveTo(sx(ox + edges[i] / 50), sy(oz + edges[i + 1] / 50));
+          c.lineTo(sx(ox + edges[i + 2] / 50), sy(oz + edges[i + 3] / 50));
+        }
+      }
+    c.stroke();
+    c.strokeStyle = '#dce7d5cf';
+    c.lineWidth = 2;
+    c.beginPath();
+    for (const ring of region.features.boundary.coordinates) {
+      for (const [i, [x, y]] of ring.entries()) c[i ? 'lineTo' : 'moveTo'](sx(x), sy(y));
+      c.closePath();
+    }
+    c.stroke();
+    c.font = 'bold 25px Arial';
+    c.lineJoin = 'round';
+    c.textAlign = 'center';
+    for (const [label, x, y] of [
+      ['Altstadt', -165, -28],
+      ['Aare', -330, -445],
+      ['Bahnhof', 567, 78],
+      ['Schachen', -786, 215],
+      ['Rohr', 3372, -1326],
+      ['Telli', 1030, -635],
+      ['Gönhard', 825, 802],
+      ['Zelgli', -222, 887],
+      ['Auenwald', 3273, -1796],
+      ['Zurlinde', 147, -876],
+      ['Goldern', -727, 1527],
+    ]) {
+      c.strokeStyle = '#172a33cf';
+      c.lineWidth = 7;
+      c.strokeText(label, sx(x), sy(y));
+      c.fillStyle = '#f0f4ed';
+      c.fillText(label, sx(x), sy(y));
+    }
+    c.fillStyle = '#f1f4ee';
+    c.fillRect(54, h - 49, scale * 500, 5);
+    c.fillText('500 m', 54 + scale * 250, h - 66);
+    c.fillText('N', w - 58, 59);
+    c.beginPath();
+    c.moveTo(w - 58, 71);
+    c.lineTo(w - 45, 111);
+    c.lineTo(w - 58, 103);
+    c.lineTo(w - 71, 111);
+    c.fill();
+    bitmap = c.getImageData(0, 0, w, h);
+  }
+  function select(x, z, yaw, pitch, front) {
+    if (region.sample(x, z) < 128) {
+      document.querySelector('#mapInfo').textContent =
+        'Bitte wähle einen Punkt innerhalb der hellen Gemeindegrenze.';
+      return;
+    }
+    const p = player.flying ? [x, z] : player.world.findPath(x, z);
+    if (!p) {
+      document.querySelector('#mapInfo').textContent = 'In der Nähe wurde kein freier Weg gefunden.';
+      return;
+    }
+    if (front) {
+      const [a, d, u, v] = front.split('|').map((t) => Number(t) / 50);
+      const x0 = (a + u) / 2,
+        z0 = (d + v) / 2;
+      yaw = Math.atan2(x0 - p[0], p[1] - z0);
+      pitch = Math.atan2(1.12, Math.max(1, Math.hypot(x0 - p[0], z0 - p[1])));
+    }
+    dialog.close();
+    go(p[0], p[1], yaw, pitch);
+  }
+  for (const [name, x, z, yaw, pitch] of places) {
+    const button = document.createElement('button');
+    button.textContent = name;
+    button.onclick = () => select(x, z, yaw, pitch);
+    document.querySelector('#destinations').append(button);
+  }
+  const search = document.querySelector('#businessSearch'),
+    results = document.querySelector('#results');
+  const fold = (t) =>
+    t
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  // A cafe and a shop can share a name and address. Prefer the entry with a known front.
+  const terms = [...player.world.catalog.shops]
+    .sort((a, b) => Number(!!b.front) - Number(!!a.front))
+    .map((row) => [fold(row.name + ' ' + row.street + ' ' + row.no), row]);
+  function searchShops() {
+    results.replaceChildren();
+    const query = fold(search.value);
+    if (!query) return;
+    const names = new Set();
+    for (const [term, row] of terms) {
+      if (!term.includes(query)) continue;
+      const address = [row.street, row.no].filter(Boolean).join(' ');
+      if (address && names.has(term)) continue;
+      names.add(term);
+      const entry = document.createElement('button'),
+        desc = document.createElement('span');
+      entry.textContent = row.name;
+      desc.textContent = address || 'Standort auf der Karte';
+      entry.append(desc);
+      entry.onclick = () => {
+        if (row.view) select(...row.view, 0.18, row.front);
+        else {
+          const p = player.world.findPath(row.x, row.z);
+          if (p) select(...p, Math.atan2(row.x - p[0], p[1] - row.z), 0.12);
+          else document.querySelector('#mapInfo').textContent = 'Kein freier Weg im Umkreis gefunden.';
+        }
+      };
+      results.append(entry);
+    }
+    results.scrollTop = 0;
+    if (!results.childElementCount) results.textContent = 'Kein Eintrag in OpenStreetMap gefunden.';
+  }
+  search.oninput = searchShops;
+  search.onkeydown = (e) => {
+    if (e.key === 'Enter') results.querySelector('button')?.click();
+  };
+  canvas.onclick = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    select(
+      left + ((e.clientX - rect.left) * canvas.width) / rect.width / scale,
+      top + ((e.clientY - rect.top) * canvas.height) / rect.height / scale,
+      player.yaw,
+      0.09,
+    );
+  };
+  return () => {
+    document.querySelector('#mapInfo').textContent = '© swisstopo · © OpenStreetMap-Mitwirkende';
+    if (!bitmap) drawBase();
+    else c.putImageData(bitmap, 0, 0);
+    c.save();
+    c.translate(sx(player.x), sy(player.z));
+    c.rotate(player.yaw);
+    c.strokeStyle = 'white';
+    c.lineWidth = 4;
+    c.fillStyle = '#ff4139';
+    c.beginPath();
+    c.moveTo(0, -25);
+    c.lineTo(17, 18);
+    c.lineTo(0, 12);
+    c.lineTo(-17, 18);
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+    search.value = '';
+    searchShops();
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  };
+}
+function clampSlope(x) {
+  return Math.max(-9, Math.min(9, x));
+}

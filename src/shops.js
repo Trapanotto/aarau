@@ -1,52 +1,57 @@
 // Building keys refer to the 2024 swissBUILDINGS3D tile. Street numbers are
 // independent of those keys. Each shop defines its own front rather than a random slot.
 export const shops = {
-  447: [7, 'Zum Gmüesrad', 0xffefda, 0, 2, 'market', '#233d27', '#f9e9cb'],
-  490: [3, 'BOUTIQUE', 0xf0e6dc, 0x82786c, 4, 'fashion', '#ecebe2', '#30353a'],
+  447: [7, '', 0xffefda, 0, 2, 'market', '#233d27', '#f9e9cb'],
+  490: [3, '', 0xf0e6dc, 0x82786c, 4, 'fashion', '#ecebe2', '#30353a'],
   394: [5, '', 0xe4ad90, 0xede5de, 5, 'studio', '#cec0ae', '#332c2a'],
-  24: [10, 'ROLLIN’ ROCK', 0xe6dcc6, 0x703027, 4, 'fashion', '#272322', '#f5f1db'],
-  747: [8, 'Zum Schwert', 0xf2eadd, 0x556961, 5, 'studio', '#e3ddce', '#393532'],
-  100: [6, 'byro', 0xe4d3ba, 0x404d51, 4, 'cafe', '#282e2d', '#f3ebd8'],
-  111: [4, 'little sém', 0xe6dbca, 0x496255, 4, 'cafe', '#f1e6cd', '#262a24'],
+  24: [10, '', 0xe6dcc6, 0x703027, 4, 'fashion', '#272322', '#f5f1db'],
+  747: [8, '', 0xf2eadd, 0x556961, 5, 'studio', '#e3ddce', '#393532'],
+  100: [6, '', 0xe4d3ba, 0x404d51, 4, 'cafe', '#282e2d', '#f3ebd8'],
+  111: [4, '', 0xe6dbca, 0x496255, 4, 'cafe', '#f1e6cd', '#262a24'],
   591: [0, '', 0xeadccd, 0x7f493c, 3, 'studio', '#6c4e37', '#f7ebdd'],
-  478: [12, 'ANNE HOUSE', 0xfff3dd, 0x7d342c, 4, 'fashion', '#2c2a2a', '#faf7ee'],
-  50: [14, 'MULIA', 0xe9d6ac, 0x824031, 3, 'cafe', '#4f2621', '#e3bf89'],
-  26: [16, 'Altstadt', 0xf4eee2, 0x324a4c, 3, 'cafe', '#fff4dd', '#483524'],
-  255: [18, 'dezibelle', 0xecc1a1, 0x503e35, 3, 'record', '#282727', '#f8e2bb'],
-  390: [20, 'BRILLENHAUS', 0xaaa7a0, 0, 3, 'optic', '#efece3', '#151c1e'],
-  602: [22, 'U N I K U M', 0xc17161, 0, 3, 'fashion', '#efe7d8', '#191c20'],
-  373: [24, 'HOBO', 0xe4dccb, 0x595750, 4, 'cafe', '#f3eddd', '#382d27'],
-  58: [26, 'TICINO', 0xdbe2df, 0x758485, 2, 'cafe', '#ede6d9', '#403633'],
-  203: [28, 'PRISKA', 0xede4da, 0x7a4837, 3, 'fashion', '#3d3335', '#f2e9dc'],
-  638: [29, 'Apotheke Göldlin', 0xf3eee0, 0, 6, 'pharmacy', '#eceee7', '#006e59'],
-  319: [27, 'KRESOM', 0xf6e9e3, 0, 1, 'fashion', '#513530', '#f1e6cd'],
-  198: [25, 'La Meta', 0xf6dea7, 0x48635a, 2, 'fashion', '#f6eddf', '#313936'],
-  673: [23, 'fontis', 0xf4eee1, 0x863b2f, 5, 'books', '#ede5d9', '#624131'],
-  678: [21, 'AARO DESIGN', 0xffedd2, 0x7f4232, 2, 'studio', '#f4eade', '#494134'],
-  632: [19, 'ubəntik', 0xf7f6eb, 0x667273, 2, 'fashion', '#e4e2de', '#404041'],
-  646: [17, 'hair xpress', 0xf8dec9, 0x537079, 2, 'salon', '#133934', '#e7e2da'],
-  375: [15, 'LATERNE', 0xf7f0df, 0x665134, 3, 'cafe', '#e9e2d2', '#272426'],
-  740: [13, 'Steingrill', 0xf3e3c2, 0x3d4b44, 5, 'cafe', '#36281e', '#f1e0bb'],
-  769: [9, 'PLATZHIRSCH', 0xf3e7d4, 0x685c52, 4, 'cafe', '#39332a', '#f6edd9'],
-  729: [5, 'MIREL', 0xd7ded5, 0x394f4e, 2, 'salon', '#292c2d', '#f1ebdf'],
+  478: [12, '', 0xfff3dd, 0x7d342c, 4, 'fashion', '#2c2a2a', '#faf7ee'],
+  50: [14, '', 0xe9d6ac, 0x824031, 3, 'cafe', '#4f2621', '#e3bf89'],
+  26: [16, '', 0xf4eee2, 0x324a4c, 3, 'cafe', '#fff4dd', '#483524'],
+  255: [18, '', 0xecc1a1, 0x503e35, 3, 'record', '#282727', '#f8e2bb'],
+  390: [20, '', 0xaaa7a0, 0, 3, 'optic', '#efece3', '#151c1e'],
+  602: [22, '', 0xc17161, 0, 3, 'fashion', '#efe7d8', '#191c20'],
+  373: [24, '', 0xe4dccb, 0x595750, 4, 'cafe', '#f3eddd', '#382d27'],
+  58: [26, '', 0xdbe2df, 0x758485, 2, 'cafe', '#ede6d9', '#403633'],
+  203: [28, '', 0xede4da, 0x7a4837, 3, 'fashion', '#3d3335', '#f2e9dc'],
+  638: [29, '', 0xf3eee0, 0, 6, 'pharmacy', '#eceee7', '#006e59'],
+  319: [27, '', 0xf6e9e3, 0, 1, 'fashion', '#513530', '#f1e6cd'],
+  198: [25, '', 0xf6dea7, 0x48635a, 2, 'fashion', '#f6eddf', '#313936'],
+  673: [23, '', 0xf4eee1, 0x863b2f, 5, 'books', '#ede5d9', '#624131'],
+  678: [21, '', 0xffedd2, 0x7f4232, 2, 'studio', '#f4eade', '#494134'],
+  632: [19, '', 0xf7f6eb, 0x667273, 2, 'fashion', '#e4e2de', '#404041'],
+  646: [17, '', 0xf8dec9, 0x537079, 2, 'salon', '#133934', '#e7e2da'],
+  375: [15, '', 0xf7f0df, 0x665134, 3, 'cafe', '#e9e2d2', '#272426'],
+  740: [13, '', 0xf3e3c2, 0x3d4b44, 5, 'cafe', '#36281e', '#f1e0bb'],
+  769: [9, '', 0xf3e7d4, 0x685c52, 4, 'cafe', '#39332a', '#f6edd9'],
+  729: [5, '', 0xd7ded5, 0x394f4e, 2, 'salon', '#292c2d', '#f1ebdf'],
   561: [3, '', 0xeae3d7, 0x566764, 4, 'studio', '#d3c9b1', '#332f2a'],
-  473: [1, 'O B E R T U R M', 0xeee7dc, 0x697070, 3, 'jewels', '#142220', '#fff5df'],
-  187: [1, 'Denner', 0xfff6e5, 0x75827d, 5, 'market', '#bf2524', '#ffffff'],
-  454: [42, 'Fränzi Götz', 0xf9efdb, 0, 1, 'studio', '#efece5', '#325175'],
-  716: [35, 'sunrise', 0xf4ddcb, 0x6b6353, 4, 'studio', '#e65e27', '#fff8ef'],
-  660: [36, 'RENT A BOX', 0xffeedb, 0x38443e, 5, 'jewels', '#212322', '#d8b978'],
-  215: [0, 'TABAK HAUS', 0xe9e1d4, 0x768081, 3, 'studio', '#222224', '#f8f3e8'],
-  571: [31, 'Jakob Rohr', 0xe88874, 0, 3, 'salon', '#e88e77', '#412919'],
-  95: [30, 'Lockentopf', 0xebdfd0, 0x68534a, 2, 'cafe', '#202936', '#d3bfaa'],
-  293: [0, 'THE BODY SHOP', 0xedbc70, 0, 2, 'salon', '#485552', '#ffffff'],
+  473: [1, '', 0xeee7dc, 0x697070, 3, 'jewels', '#142220', '#fff5df'],
+  187: [1, '', 0xfff6e5, 0x75827d, 5, 'market', '#bf2524', '#ffffff'],
+  454: [42, '', 0xf9efdb, 0, 1, 'studio', '#efece5', '#325175'],
+  716: [35, '', 0xf4ddcb, 0x6b6353, 4, 'studio', '#e65e27', '#fff8ef'],
+  660: [36, '', 0xffeedb, 0x38443e, 5, 'jewels', '#212322', '#d8b978'],
+  215: [0, '', 0xe9e1d4, 0x768081, 3, 'studio', '#222224', '#f8f3e8'],
+  571: [31, '', 0xe88874, 0, 3, 'fashion', '#e88e77', '#412919'],
+  95: [30, '', 0xebdfd0, 0x68534a, 2, 'cafe', '#202936', '#d3bfaa'],
+  293: [0, '', 0xedbc70, 0, 2, 'salon', '#485552', '#ffffff'],
   531: [0, '', 0xede9db, 0x5c5045, 2, 'studio', '#eee7de', '#272422'],
-  214: [20, 'HÄBERLI SPORT', 0xf7ebd6, 0x483f3a, 4, 'fashion', '#f6f4f1', '#2a2d2e'],
+  214: [20, '', 0xf7ebd6, 0x483f3a, 4, 'fashion', '#f6f4f1', '#2a2d2e'],
 };
 
-export function shopPrints() {
+export function shopPrints(catalog) {
+  const tenants = new Map(catalog.shops.filter((p) => p.building).map((p) => [p.building, p.name]));
+  for (const [id, info] of Object.entries(shops)) {
+    info[1] = tenants.get(Number(id)) ?? '';
+    if (!info[1]) info[5] = 'studio';
+  }
   const sheet = document.createElement('canvas');
   sheet.width = 4096;
-  sheet.height = 2048;
+  sheet.height = 4096;
   const c = sheet.getContext('2d'),
     rects = {};
   function slot(key, x, y, w, h, draw) {
@@ -65,6 +70,24 @@ export function shopPrints() {
     draw();
     c.restore();
   }
+  // Keep type and source object linked even with multiple shops in the same building.
+  const labels = catalog.shops.filter((p) => p.front);
+  const slotHeight = Math.min(80, Math.floor(2048 / Math.ceil(labels.length / 16)));
+  labels.forEach((row, i) => {
+    slot('osm' + row.id, (i % 16) * 256, 2048 + slotHeight * Math.floor(i / 16), 256, slotHeight, () => {
+      const color =
+        row.type === 'pharmacy'
+          ? '#15604e'
+          : ['bar', 'cafe', 'restaurant'].includes(row.type)
+            ? '#50342a'
+            : ['#214044', '#413a36', '#273753', '#7b3633'][i % 4];
+      c.fillStyle = i % 3 === 1 ? '#ebe7de' : color;
+      c.fillRect(0, 0, 256, slotHeight);
+      c.fillStyle = i % 3 === 1 ? color : '#f9f5ea';
+      c.font = 'bold ' + Math.min(35, slotHeight * 0.65) + 'px ' + (i % 3 ? 'Arial' : 'Georgia');
+      c.fillText(row.name, 128, slotHeight / 2 + 1, 236);
+    });
+  });
   Object.entries(shops).forEach(([key, [nr, name, , , , type, paper, ink]], i) => {
     const id = Number(key),
       x = (i % 4) * 1024,

@@ -4,12 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#111315" />
-    <title>Aarau – Altstadtrundgang</title>
+    <title>Aarau – Stadt in 3D</title>
     <link rel="icon" href="./public/swiss.svg" />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body data-state="loading">
-    <canvas id="view" aria-label="Begehbare 3D-Ansicht der Aarauer Altstadt" tabindex="-1"></canvas>
+    <canvas id="view" aria-label="Begehbare 3D-Ansicht von Aarau" tabindex="-1"></canvas>
     <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
       <symbol id="prev" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6" /></symbol>
@@ -73,7 +73,7 @@
           <svg><use href="#prev" /></svg>
         </button>
         <div aria-live="polite">
-          <svg><use href="#rain" /></svg><span>Nach dem Regen</span>
+          <svg><use href="#sun" /></svg><span>Mittagssonne</span>
         </div>
         <button id="forward" aria-label="Nächste Lichtstimmung">
           <svg><use href="#next" /></svg>
@@ -111,6 +111,10 @@
           <svg><use href="#close" /></svg>
         </button>
       </header>
+      <nav id="travel">
+        <button id="showMap">Stadtkarte <kbd>M</kbd></button
+        ><button id="flight" aria-pressed="false">Flugmodus <kbd>F</kbd></button>
+      </nav>
       <section>
         <h3>Lichtstimmung</h3>
         <div id="presets"></div>
@@ -135,7 +139,11 @@
           Gehen <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>
         </div>
         <div>Umsehen <span>Maus</span></div>
-        <div>Schneller gehen <kbd>Shift</kbd></div>
+        <div>Springen / aufsteigen <kbd>Leertaste</kbd></div>
+        <div>
+          Im Flug sinken <span><kbd>Q</kbd> oder <kbd>Strg</kbd></span>
+        </div>
+        <div>Tempo erhöhen <kbd>Shift</kbd></div>
         <div>Pause <kbd>Esc</kbd></div>
       </section>
       <div class="menu-actions">
@@ -147,6 +155,34 @@
         </button>
       </div>
     </aside>
+    <dialog id="cityMap">
+      <header>
+        <h2>Stadtkarte</h2>
+        <form method="dialog">
+          <button class="circle" aria-label="Karte schliessen">
+            <svg><use href="#close" /></svg>
+          </button>
+        </form>
+      </header>
+      <p>Wähle einen Ort auf der Karte oder einen Startpunkt. Zu Fuss landest du auf einem nahen Weg.</p>
+      <input
+        id="businessSearch"
+        type="search"
+        placeholder="Geschäft oder Strasse suchen"
+        aria-label="Geschäft oder Strasse suchen"
+        autocomplete="off"
+        maxlength="80"
+      />
+      <div id="results" aria-live="polite"></div>
+      <canvas
+        id="mapView"
+        width="1540"
+        height="1120"
+        aria-label="Karte von Aarau mit Gemeindegrenze und aktuellem Standort"
+      ></canvas>
+      <div id="destinations"></div>
+      <small id="mapInfo">© swisstopo · © OpenStreetMap-Mitwirkende</small>
+    </dialog>
     <div id="notice" role="status"></div>
     <script type="module" src="./src/main.js"></script>
   </body>

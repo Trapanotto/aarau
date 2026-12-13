@@ -1,12 +1,12 @@
-# Aarau zu Fuss
+# Aarau zu Fuss und im Flug
 
 **[Aarau im Browser erkunden](https://trapanotto.github.io/aarau/)**
 
-Ein frei begehbarer Ausschnitt der Aarauer Altstadt in einer eigenen WebGL-2-Engine. Für den Rundgang empfiehlt sich ein Desktop-Browser mit Hardwarebeschleunigung. Die Webversion lädt die Materialien und Geodaten von GitHub Pages. Schritte und Stadtgeräusche entstehen direkt im Browser.
+Das Gemeindegebiet von Aarau vom Schachen bis Rohr in einer eigenen WebGL-2-Engine. Start bei Mittagssonne auf der Vorderen Vorstadt. Für den Rundgang empfiehlt sich ein Desktop-Browser mit Hardwarebeschleunigung. Die Webversion lädt die Materialien und Geodaten von GitHub Pages. Schritte und Stadtgeräusche entstehen direkt im Browser.
 
 ![Blick durch die Rathausgasse zum Inneren Tor](previews/Rathausgasse.jpg)
 
-[Unikum und Brillenhaus](previews/Fassaden.jpg) · [Mittagssonne](previews/Mittag.jpg) · [Blaue Stunde](previews/Blaue-Stunde.jpg) · [Bildnachweise](FOTOS.md)
+[Obertorturm](previews/Obertorturm.jpg) · [Vordere Vorstadt](previews/Vordere-Vorstadt.jpg) · [Aus der Luft](previews/Flug.jpg) · [Unikum und Brillenhaus](previews/Fassaden.jpg) · [Mittagssonne](previews/Mittag.jpg) · [Blaue Stunde](previews/Blaue-Stunde.jpg) · [Bildnachweise](FOTOS.md)
 
 ## Rundgang
 
@@ -15,18 +15,26 @@ Der Start liegt auf der Vorderen Vorstadt mit Blick zum Obertorturm. Rechts nebe
 | Aktion | Eingabe |
 | --- | --- |
 | Gehen | W, A, S, D |
-| Schneller gehen | Shift gedrückt halten |
+| Schneller gehen oder fliegen | Shift gedrückt halten |
+| Springen | Leertaste |
+| Flugmodus einschalten oder landen | F |
+| Steigen und sinken | Leertaste oder E zum Steigen, Q oder Strg zum Sinken |
+| Stadtkarte und Geschäftssuche | M |
 | Umsehen | Maus oder Pfeiltasten links und rechts |
 | Blick heben und senken | Maus oder Bild auf und Bild ab |
 | Pause | Esc oder P |
 | Wieder einsteigen | Weitergehen anklicken |
 | Zum Ausgangspunkt | Runder Pfeil rechts neben Weitergehen |
 
+Auf der Stadtkarte kannst du einen beliebigen Punkt im hellen Gemeindegebiet oder einen von elf Startpunkten wählen. Im Suchfeld findest du Geschäfte nach Name oder Adresse. Zu Fuss sucht die Engine einen nahen freien Weg. Wenn du im Flugmodus die Karte nutzt, behältst du deine Höhe über dem Boden. Die maximale Flughöhe beträgt 315 Meter. Mit F landest du auf einem Weg in der Nähe.
+
 Vor dem Start lässt sich die Lichtstimmung mit den Pfeilen unten rechts wechseln. Im Pausenmenü sind alle vier Varianten direkt wählbar. Bodycam auf null reduziert die Kopfbewegungen und die Linsenverzeichnung. Bei geringerer Grafikleistung die Renderauflösung auf 72 % stellen. Die Taste P öffnet auch dann das Menü, wenn der Browser die Mausfreigabe mit Esc selbst verarbeitet.
 
 ## Umfang und Genauigkeit
 
-Der frei begehbare Ausschnitt reicht über rund 247 × 266 Meter. Die Umgebung reicht zur Darstellung weiter. Der Fokus liegt auf dem Weg zum Rathaus. Die Häuser übernehmen vermessene Grundformen und Dachgeometrie. Obertorturm und Torhaus sind eigenständige Modelle. Die Süd- und Ostansicht des Turms, beide Torseiten, die Häuserzeile um die Neue Apotheke und die Giebelfront des Saxerhauses verwenden perspektivisch angepasste Bildausschnitte. Turmuhr, Totentanz und Sonnenuhr sind eigenständige Flächen mit Nahaufnahmen. Das Innere Tor und das Rathaus erhielten zusätzliche, von Hand gezeichnete Bauteile. Für die Häuser an der Rathausgasse 20, 22 und 27, die Laterne, das Innere Tor und weitere markante Stellen sind Fotoausschnitte mit modellierten Bauteilen kombiniert. Zu den räumlichen Details gehören das Schaufenster des Uhrenladens, Fensterbänke, Geländer, Markisen, Schirme, Kartenständer und der Stadtbach. Andere Fenster, Schilder, Auslagen, gemalte Motive und die meisten Stadtmöbel sind gestalterische Annäherungen. Die Quellen stammen aus unterschiedlichen Jahren. Die dargestellten Geschäfte bilden keinen einheitlichen Stichtag ab. Die Rekonstruktion ist ein 3D-Modell ohne Anspruch auf fotogrammetrische Genauigkeit. Die Turmuhren zeigen eine feste Zeit. Die Ladenauslagen verwenden Panoramen hinter der Verglasung. Innenräume sind nicht begehbar. Abseits der Hauptgasse können an einzelnen Gebäuden Details fehlen oder sich überlagern. Die virtuellen Lichtstimmungen sind frei gestaltet.
+Die Gemeindegrenze umfasst rund 12,34 km² einschliesslich Rohr. Zur Altstadt kommen 7’659 Gebäude aus swissBUILDINGS3D hinzu. 5’147 davon liegen in Aarau oder schneiden die Gemeindegrenze. Die übrigen Gebäude bilden die nahe Umgebung. Im Flug gehen die 3D-Modelle in ein Luftbild auf dem Höhenmodell über. Strassenbreiten, Brücken, Bahnlinien und Baumkronen sind vereinfacht. Für die Quartiere erzeugt die Engine Fenster und Türen aus der jeweiligen Gebäudekontur. Auf engen Wegen und bei Überführungen können einzelne Übergänge fehlen.
+
+Die grösste Detailtiefe hat der Weg über die Vordere Vorstadt zum Rathaus. Die Häuser übernehmen vermessene Grundformen und Dachgeometrie. Obertorturm und Torhaus sind eigenständige Modelle. Die Süd- und Ostansicht des Turms, beide Torseiten, die Häuserzeile um die Neue Apotheke und die Giebelfront des Saxerhauses verwenden perspektivisch angepasste Bildausschnitte. Turmuhr, Totentanz und Sonnenuhr sind eigenständige Flächen mit Nahaufnahmen. Das Innere Tor und das Rathaus erhielten zusätzliche, von Hand gezeichnete Bauteile. Für die Häuser an der Rathausgasse 20, 22 und 27, die Laterne, das Innere Tor und weitere markante Stellen sind Fotoausschnitte mit modellierten Bauteilen kombiniert. Zu den räumlichen Details gehören das Schaufenster des Uhrenladens, Fensterbänke, Geländer, Markisen, Schirme, Kartenständer und der Stadtbach. Andere Fenster, Schilder, Auslagen, gemalte Motive und die meisten Stadtmöbel sind gestalterische Annäherungen. Die Fotos stammen aus unterschiedlichen Jahren. Beschriftungen und Geschäftssuche verwenden einen lokal gespeicherten OpenStreetMap-Auszug vom 11. Dezember 2026. Aus 421 benannten Einträgen sind 248 Fassadenseiten zugeordnet. In der Altstadt wurden Adressen und Koordinaten mit den Gebäude-IDs abgeglichen. Ausserhalb der ausgewählten Häuser erfolgt die Zuordnung geometrisch über Gebäudeumriss, Position und Wegnähe. Ohne Zuordnung führt die Suche in die Umgebung des eingetragenen Punkts. Abweichungen von der tatsächlichen Belegung, dem Eingang und der Ladengestaltung sind möglich. Die Rekonstruktion ist ein 3D-Modell ohne Anspruch auf fotogrammetrische Genauigkeit. Die Turmuhren zeigen eine feste Zeit. Die Ladenauslagen verwenden Panoramen hinter der Verglasung. Innenräume sind nicht begehbar. Abseits der Hauptgasse können an einzelnen Gebäuden Details fehlen oder sich überlagern. Die virtuellen Lichtstimmungen sind frei gestaltet.
 
 ## Projekt starten und prüfen
 
@@ -50,17 +58,18 @@ Der Test verwendet die lokal gespeicherten Daten. Die Entwicklungsabhängigkeite
 
 - Die eigene WebGL-2-Engine in src/engine.js und src/shaders.js verwaltet die Renderdurchgänge, Schattenkarte, Umgebungsspiegelung, reflektierende Bodenebene, Umgebungsverdeckung, Belichtungsmessung und Filmkurve. Bei 100 % und 125 % nutzt sie auf unterstützter Hardware zusätzlich Multisampling.
 - src/world.js kombiniert das Gelände, die Stadtgeometrie, Kollisionen und nach Entfernung gestaffelte Fassadendetails. src/landmarks.js enthält die Sonderbauten. src/atlas.js zeichnet Schriftzüge, Uhren und Zierelemente.
-- src/rathausgasse.js projiziert vermessene Bildausschnitte auf die Fassaden und setzt die Ladeneinbauten zusammen. Die Zuordnung der Geschäfte zu den Gebäude-IDs steht in src/shops.js. tools/sky.py berechnet die Sichtbarkeit des Himmels für acht Höhen und 32 Richtungen aus der Dachgeometrie.
+- src/rathausgasse.js projiziert vermessene Bildausschnitte auf die Fassaden und setzt die Ladeneinbauten zusammen. src/shops.js zeichnet die Beschriftungen. tools/region_fronts.py und public/assets/businesses.json enthalten Zuordnungen und Ausgangsdaten. src/region.js lädt die 3D-Details in der Umgebung der Kamera. src/map.js steuert die interaktive Karte und die Suche. tools/sky.py berechnet die Sichtbarkeit des Himmels für acht Höhen und 32 Richtungen aus der Dachgeometrie.
 - src/player.js koppelt Bewegung, Augenhöhe und Kamera an den Weg. Das Kameramodell verbindet eine gedämpfte Schrittbewegung mit einer mittenbetonten Belichtung, einer leichten Linsenverzeichnung und einer aus Tiefe und Kamerabewegung berechneten Bewegungsunschärfe. src/audio.js erzeugt Schritte, Strassenrauschen, Vogelstimmen, Glocken und räumliches Brunnenrauschen mit der Web Audio API.
-- Der lokale Ursprung ist LV95 E 2 645 746, N 1 249 190, Höhe 384 m. Die Achsen zeigen nach Osten, oben und Süden. Der begehbare Bereich ist in src/world.js begrenzt.
+- Der lokale Ursprung ist LV95 E 2 645 746, N 1 249 190, Höhe 384 m. Die Achsen zeigen nach Osten, oben und Süden. Die Gemeindegrenze liegt in public/region/surface.bin und als Vektorkontur in public/region/features.bin.
 
 ## Quellen
 
 - © swisstopo. [swissBUILDINGS3D 3.0](https://www.swisstopo.admin.ch/en/landscape-model-swissbuildings3d-3-0-beta), CityGML-Kachel 1089-14, Ausgabe 2024. [swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d), Kachel 2645-1249, Ausgabe 2021, Rasterweite 0,5 m. [Nutzungsbedingungen](https://www.swisstopo.admin.ch/de/nutzungsbedingungen-kostenlose-geodaten-und-geodienste).
-- Strassenachsen, Brunnen, Bäume und Bänke © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright). Die abgeleiteten Strassendaten in public/assets/streets.json und public/assets/lanes.bin werden unter der [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/) bereitgestellt.
+- © swisstopo. [swissBOUNDARIES3D](https://www.swisstopo.admin.ch/de/landschaftsmodell-swissboundaries3d) für die Gemeindegrenze, [SWISSIMAGE](https://www.swisstopo.admin.ch/de/orthobilder-swissimage-10-cm) und swissALTI3D im 2-m-Raster für die Umgebung. Die verwendeten Gebäudekacheln stammen aus der Ausgabe 2024. [Liste der Geodaten](tools/region_sources.json).
+- Geschäfte, Strassenachsen, Flächen, Brunnen, Bäume und Bänke © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright). Die abgeleiteten Daten in public/assets/streets.json, public/assets/lanes.bin, [public/assets/businesses.json](public/assets/businesses.json) und den Stadtdateien features.bin, materials.bin und surface.bin in public/region werden unter der [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/) bereitgestellt.
 - [Poly Haven](https://polyhaven.com/license) stellt die verwendeten Materialkarten und Umgebungspanoramen unter CC0 bereit. Alle Assetnamen stehen in tools/pack.mjs.
 - Als visuelle Referenzen dienten das [Denkmalschutzinventar des Kantons Aargau](https://www.ag.ch/denkmalpflege/suche/detail.aspx?ID=1160), die Ansichten des [Oberen Turms](https://de.wikipedia.org/wiki/Oberer_Turm_(Aarau)) und des [Rathauses](https://de.wikipedia.org/wiki/Rathaus_Aarau) sowie die [Informationen zur Aarauer Altstadt](https://www.aarauinfo.ch/ausflug/aarau-auf-eigene-faust-entdecken). Die zwanzig verwendeten Fotografien von Wikimedia Commons sind mit Urheber, Lizenz und Bearbeitung in [FOTOS.md](FOTOS.md) dokumentiert. Die Bildnachweise gelten auch für die im Rundgang sichtbaren Fotoausschnitte und die Vorschaubilder.
-- Geschäftsbezeichnungen und Adressen orientieren sich unter anderem an [Brillenhaus](https://www.brillenhaus.ch/), [Unikum](https://www.unikum-boutique.ch/kontakt), [Laterne](https://www.laterneaarau.ch/kontakt), dem [Adressverlauf der Rathausgasse 25](https://www.addresshistory.ch/rathausgasse-25-5000-aarau-switzerland) und den lokal ausgewerteten OpenStreetMap-Daten.
+- Die Geschäftsnamen stammen aus dem [OSM-Extrakt für den Aargau](https://download.openstreetmap.fr/extracts/europe/switzerland/). Die Suche stellt keine Live-Abfragen.
 
 ## Optionale Aufbereitung
 
@@ -83,5 +92,12 @@ python tools/sky.py
 python tools/materials.py
 node tools/pack.mjs
 node tools/photos.mjs
+python tools/region_data.py
+python tools/region_osm.py
+python tools/region_areas.py
+python tools/region_ground.py
+python tools/region_buildings.py
+python tools/region_shops.py
+python tools/region_fronts.py
 npm run build
 ```

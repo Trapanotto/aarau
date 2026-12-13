@@ -1,3 +1,4 @@
+import { decodeCity, connectCity } from './region.js';
 import { Mesh, Frame, M, tint } from './mesh.js';
 import { groundMap, rng, PI, hypot, cos, sin, clamp, max, min } from './math.js';
 import { colorFor, makeFacade } from './facades.js';
@@ -130,7 +131,7 @@ function furniture(mesh, world, objects) {
   a.plane(0, 2.97, 0.081, 1.05, 0.29, M.print, 0xffffff, uv.plaque);
 }
 
-export function buildWorld(gl, { city, triangles, heights, streets, uv }) {
+export function buildWorld(gl, { city, triangles, heights, streets, uv, region, catalog = { shops: [] } }) {
   const [solids, facades] = city;
   const height = groundMap(heights),
     colliders = [],
@@ -147,7 +148,11 @@ export function buildWorld(gl, { city, triangles, heights, streets, uv }) {
       colliders.push([x, z, corners[(i + 1) % 4][0], corners[(i + 1) % 4][2]]),
     );
   };
-  const world = { height, block, uv, colliders, lights, fountains };
+  const labels = new Map(
+    catalog.shops.filter((row) => row.front).map((row) => [row.front, uv['osm' + row.id]]),
+  );
+  const labelFor = (x, z, u, v) => labels.get([x, z, u, v].map((t) => Math.round(t * 50)).join('|'));
+  const world = { height, block, uv, colliders, lights, fountains, catalog, labelFor };
   const cityMesh = new Mesh();
   let i = 0;
   for (const [id, edges, len] of solids) {
@@ -170,8 +175,9 @@ export function buildWorld(gl, { city, triangles, heights, streets, uv }) {
   landmarks(cityMesh, world);
   furniture(cityMesh, world, streets[0]);
   streetDetails(cityMesh, world);
+  const extension = region ? connectCity(gl, world, decodeCity(region)) : null;
   const base = cityMesh.upload(gl),
-    ground = terrain(gl, height),
+    ground = terrain(gl, world.height),
     cells = new Map();
   for (const side of facades) {
     const x = Math.floor((side[1] + side[3]) / 48) * 24 + 12,
@@ -191,6 +197,7 @@ export function buildWorld(gl, { city, triangles, heights, streets, uv }) {
     if (hypot(lastX - x, lastZ - z) < 3) return false;
     lastX = x;
     lastZ = z;
+    extension?.prepare(x, z);
     for (const c of cells.values()) {
       const dist = hypot(x - c.x, z - c.z);
       if (!c.near && dist < 83) {
@@ -209,6 +216,9 @@ export function buildWorld(gl, { city, triangles, heights, streets, uv }) {
     return true;
   };
   world.draw = (pos, fwd, shadow = false, mirror = false) => {
+    extension?.draw(pos, fwd, shadow, mirror);
+    const center = hypot(pos[0] + 64, pos[2] + 64);
+    if (center > 745) return;
     if (!mirror) ground.draw();
     base.draw();
     for (const { x, z, near, far } of cells.values()) {
@@ -224,11 +234,30 @@ export function buildWorld(gl, { city, triangles, heights, streets, uv }) {
 
 export function move(world, x, z, vx, vz) {
   const radius = 0.309;
-  x = clamp(x + vx, -174, 73);
-  z = clamp(z + vz, -180, 86);
+  if (world.region) {
+    const allowed = (u, v) => {
+      const code = world.region.sample(u, v);
+      return code >= 128 && code !== 131;
+    };
+    world.limit = false;
+    if (allowed(x + vx, z + vz)) {
+      x += vx;
+      z += vz;
+    } else if (allowed(x + vx, z) && Math.abs(vx) > 1e-6) x += vx;
+    else if (allowed(x, z + vz) && Math.abs(vz) > 1e-6) z += vz;
+    else world.limit = true;
+  } else {
+    x = clamp(x + vx, -174, 73);
+    z = clamp(z + vz, -180, 86);
+  }
+  const edges = world.regionEdges
+    ? Math.abs(x) > 325 || Math.abs(z) > 325
+      ? world.regionEdges
+      : world.colliders.concat(world.regionEdges)
+    : world.colliders;
   for (let j = 0; j < 3; j++) {
     let touched = false;
-    for (const [a, b, c, d] of world.colliders) {
+    for (const [a, b, c, d] of edges) {
       if (
         x < min(a, c) - radius ||
         x > max(a, c) + radius ||

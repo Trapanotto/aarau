@@ -506,3 +506,136 @@ kbd {
   color: white;
   text-decoration: underline;
 }
+#travel,
+#destinations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#travel button,
+#destinations button {
+  color: #fff;
+  border-radius: 12px;
+  background: #ffffff17;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+#travel button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  gap: 9px;
+}
+#travel button[aria-pressed='true'] {
+  background: #f2f5f5;
+  color: #122021;
+}
+#travel button[aria-pressed='true'] kbd {
+  color: #122021;
+  border-color: #15202366;
+}
+#cityMap {
+  width: min(97vw, 105vh, 950px);
+  max-height: 96vh;
+  background: #111a20f9;
+  color: #fff;
+  border: 1px solid #ffffff27;
+  border-radius: 20px;
+  padding: 22px;
+  overscroll-behavior: contain;
+}
+#cityMap::backdrop {
+  background: #091419ab;
+  backdrop-filter: blur(6px);
+}
+#cityMap h2 {
+  font-size: 26px;
+}
+#cityMap p,
+#mapInfo {
+  color: #d8e0e5;
+  font-size: 14px;
+  line-height: 1.45;
+  display: block;
+  margin-top: 8px;
+}
+#mapInfo {
+  font-size: 11px;
+}
+#cityMap #mapView {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  pointer-events: auto;
+  margin: 12px 0;
+  border-radius: 12px;
+}
+#destinations button {
+  padding: 8px 11px;
+  font-size: 13px;
+}
+#destinations button:hover,
+#travel button:hover {
+  background: #ffffff38;
+}
+#travel button[aria-pressed='true']:hover {
+  background: #ffffffda;
+}
+#menu {
+  gap: clamp(14px, 2.6vh, 26px);
+}
+@media (max-width: 490px) {
+  #travel button {
+    padding: 9px;
+  }
+  #travel kbd {
+    display: none;
+  }
+  #cityMap {
+    padding: 14px;
+  }
+}
+
+#businessSearch {
+  width: 100%;
+  margin-top: 12px;
+  font: inherit;
+  background: #ffffff10;
+  border: 1px solid #ffffff34;
+  border-radius: 10px;
+  color: inherit;
+  padding: 10px 14px;
+}
+#businessSearch::placeholder {
+  color: #bdc9ca;
+}
+#results {
+  display: grid;
+  max-height: 29vh;
+  overflow: auto;
+  gap: 3px;
+  margin-top: 4px;
+  color: #d0dada;
+  font-size: 14px;
+}
+#results button {
+  border-radius: 7px;
+  background: #ffffff0d;
+  color: white;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: space-between;
+  text-align: left;
+  padding: 9px 12px;
+}
+#results button:hover,
+#results button:focus {
+  background: #ffffff2a;
+}
+#results span {
+  color: #bbc5c9;
+}

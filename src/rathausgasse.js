@@ -518,7 +518,7 @@ function canopy(f, w, y, id, uv) {
   }
   f.box(0, y, 0.174, w - 0.307, 0.109, 0.332, M.metal, 0x685e57);
   const length = id === 390 ? 3.219 : id === 673 ? 2.073 : 1.784;
-  f.plane(0, y - 0.655, d + 0.021, length, 0.19, 25, white, uv['store' + id]);
+  if (shops[id][1]) f.plane(0, y - 0.655, d + 0.021, length, 0.19, 25, white, uv['store' + id]);
 }
 function jeweller(f, w, uv, windowUnit) {
   const bay = f.at(-w * 0.5, 0, 0, 0.796);
@@ -707,7 +707,49 @@ function vorstadt(f, side, w, h, world, parts) {
       [h, 359, 162, 441, 184],
     ],
   };
-  photoGrid(f, 17, w, 0.119, data[id]);
+  // Use only the upper elevation of the older photograph. Rebuild the storefront below.
+  photoGrid(f, 17, w, 0.119, data[id].slice(1));
+  const label = world.labelFor(...side.slice(1, 5));
+  const trim = id === 355 ? 0x236352 : 0x3a3634;
+  f.box(0, 1.84, 0.062, w, 3.78, 0.166, M.paint, trim);
+  const windows = Math.max(3, Math.round(w / 1.69));
+  for (let i = 0; i < windows; i++) {
+    const width = (w - 0.33) / windows,
+      xx = width * (i - (windows - 1) * 0.5);
+    f.plane(xx, 1.59, 0.169, width - 0.072, 2.92, M.shop + ((id + i) % 4), 0xeadfce);
+    f.box(xx - width * 0.5, 1.57, 0.198, 0.073, 2.978, 0.115, M.metal, trim);
+    if (i === 1) f.box(xx + width * 0.34, 1.21, 0.252, 0.038, 0.582, 0.061, M.metal, 0xbcbcc2);
+    else if (id === 355 || id === 664) {
+      const display = f.at(xx, 0, 0.064);
+      merchandise(
+        display,
+        width - 0.083,
+        id,
+        0.42,
+        world.uv,
+        id === 355 ? 'pharmacy' : 'fashion',
+        id + i * 683,
+      );
+      display.box(0, 0.21, 0.168, width - 0.035, 0.409, 0.22, M.metal, trim);
+    } else if (id === 545) {
+      for (let row = 0; row < 2; row++) {
+        const shelf = 0.63 + row * 0.461;
+        f.box(xx, shelf, 0.232, width - 0.115, 0.049, 0.145, M.wood, 0x5f4931);
+        for (let j = 0; j < 5; j++) {
+          const coin = f.at(xx + (j - 2) * width * 0.159, shelf + 0.111, 0.252);
+          coin.box(0, 0, 0, 0.143, 0.164, 0.051, M.paint, 0x3c4045);
+          for (let k = 0; k < 12; k++) {
+            const p = (t) => [0.057 * cos((t * PI) / 6), 0.057 * sin((t * PI) / 6), 0.031];
+            coin.face([0, 0, 0.031], p(k), p(k + 1), null, M.metal, j % 2 ? 0xdebf70 : 0xc6c1b3);
+          }
+        }
+      }
+    }
+  }
+  if (id !== 447) {
+    f.box(0, 3.816, 0.166, w, 1.529, 0.101, M.paint, id === 355 ? 0xecf2e6 : 0xeee5da);
+    if (label) f.plane(0, 4.165, 0.225, Math.min(w - 0.45, 4.48), 0.635, 26, white, label);
+  }
   f.box(0, 0.111, 0.151, w, 0.298, 0.296, M.granite, 0x797370);
   f.box(0, y - 0.023, 0.174, w, 0.114, 0.391, M.metal, 0x50473c);
   f.box(0, h - 0.057, 0.307, w, 0.205, 0.748, M.wood, 0x67452f);
@@ -743,7 +785,8 @@ function vorstadt(f, side, w, h, world, parts) {
     const l = -w * 0.443,
       r = id === 664 ? w * 0.44 : w * 0.182;
     f.face([l, 2.866, 1.57], [r, 2.866, 1.57], [r, y, 0.162], [l, y, 0.162], M.cloth, 0xf1e8dd);
-    f.box((l + r) / 2, 2.809, 1.583, r - l, 0.114, 0.106, M.cloth, stone);
+    f.box((l + r) / 2, 2.809, 1.583, r - l, 0.25, 0.106, M.cloth, stone);
+    if (label) f.plane((l + r) / 2, 2.809, 1.641, Math.min(2.41, r - l), 0.245, 26, white, label);
   }
   if (id === 664) curvedEave(f, w, h - 0.427, 2.21, 1);
   if (id === 355)
@@ -759,12 +802,14 @@ export function rathausFront(f, side, w, h, world, parts) {
   const [id, x, z, , z2] = side;
   if (vorstadt(f, side, w, h, world, parts)) return true;
   if (!shops[id]) return false;
+  if (shops[id][1] && !world.labelFor(...side.slice(1, 5)) && id !== 24) return false;
   const entrance =
     id === 473 ||
     id === 716 ||
     ((id === 490 || id === 394) && f.uz > 0.8) ||
     (id === 187 && x > 5) ||
     (id === 454 && x > 1) ||
+    id === 214 ||
     (id === 215 && z > -23) ||
     (id === 660 && x < 9);
   const main =
@@ -873,7 +918,7 @@ export function rathausFront(f, side, w, h, world, parts) {
   if (id !== 473 && id % 2)
     f.column(-0.5 * w + 0.09, -0.1, 0.146, 0.051, 0.051, h + 0.04, M.metal, 0x735951, 8);
   if ([58, 602, 747, 473, 215, 740].includes(id)) parts.lantern(f, w / 2 - 0.33, 3.17, lights);
-  if ([638, 673, 390, 50, 319, 215, 473].includes(id)) {
+  if (shops[id][1] && [638, 673, 390, 50, 319, 215, 473].includes(id)) {
     const g = f.at(-w * 0.5 + 0.525, y + 0.404, 0.18, PI * 0.5);
     g.box(0.668, 0.445, 0, 1.302, 0.043, 0.051, M.metal, iron);
     g.box(0.073, 0.114, 0, 0.058, 0.861, 0.052, M.metal, iron);
@@ -897,7 +942,7 @@ export function rathausFront(f, side, w, h, world, parts) {
       }
     }
   }
-  if ([375, 255, 214].includes(id))
+  if ([375, 255].includes(id))
     f.plane(-w * 0.5 + 0.87, y + 0.41, 0.143, 1.287, 0.334, M.print, white, uv.plaque);
   return true;
 }

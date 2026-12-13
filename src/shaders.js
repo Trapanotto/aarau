@@ -26,7 +26,14 @@ void main(){
 }`;
 export const shadowFragment = `#version 300 es
 precision highp float;
-void main(){}`;
+in vec2 uv;
+flat in highp int mat;
+void main(){
+ if(mat==29){
+   vec2 p=2.*uv-1.;
+   if(dot(p,p)>.77)discard;
+ }
+}`;
 export const screenVertex = `#version 300 es
 precision highp float;
 out vec2 tc;
@@ -93,13 +100,13 @@ in vec4 tint;
 out vec4 frag;
 uniform highp sampler2DArray diffuseTex,pbrTex,interiors,facadeTex;
 uniform highp sampler3D horizon;
-uniform sampler2D shopTex;
+uniform sampler2D shopTex,regionTex,aerialTex;
 uniform sampler2D atlas,ambientMap,laneMap,mirrorMap;
 uniform samplerCube probe;
 uniform sampler2DShadow shadowMap;
 uniform mat4 lightVP;
 uniform vec2 resolution;
-uniform float ground;
+uniform float ground,elevation;
 uniform vec3 lamps[10];
 uniform vec3 probeEye;
 ` +
@@ -123,9 +130,21 @@ mat3 tangentSpace(vec3 n,vec3 p,vec2 v){
   float r=inversesqrt(max(1.e-14,max(dot(t,t),dot(bit,bit))));
   return mat3(t*r,-bit*r,n);
 }
+vec3 distantTerrain(vec2 st,float radius){
+    vec3 ortho=textureLod(aerialTex,st,clamp(log2(max(radius,1.)/1240.),0.,4.)).rgb;
+    vec3 tintSky=mix(vec3(.43,.54,.675),vec3(.039,.067,.107),dusk);
+    vec3 color=ortho*ortho*(skyColor*.62+sunColor*sun.y*.52)*mix(1.,.15,dusk);
+    return mix(color,tintSky,1.-exp(-radius*.000512));
+}
 void main(){
   if(pass==1&&pos.y<ground-.32)discard;
   vec3 view=normalize(eye-pos);
+  if(mat==27){
+    float radius=length(pos.xz-eye.xz);
+    if(radius<349.)discard;
+    frag=encode(distantTerrain(uv,radius));
+    return;
+  }
   vec3 geo=normalize(normal);
   if(dot(geo,view)<0.)geo=-geo;
   vec2 coords=uv;
@@ -141,8 +160,50 @@ void main(){
   float visibility=mix(openSky,1.,smoothstep(17.,27.,pos.y));
   float foot=coverage.x*(1.-smoothstep(-.12,1.59,above));
   visibility*=1.-.64*foot;
+  vec2 town=pos.xz+vec2(2048.,2816.);
+  vec2 cityUV=town/vec2(7680.,5632.);
+  bool outside=any(lessThan(area,vec2(0.)))||any(greaterThan(area,vec2(1.)));
+  bool district=outside||pos.x>86.||pos.z>122.||pos.x< -190.||pos.z< -195.;
+  if(district){
+    visibility=.91;
+    above=10.;
+    foot=0.;
+  }
+  bool river=false;
   int layer=mat;
-  if(mat==20){
+  if(mat==20&&district){
+    vec4 cover=texture(regionTex,cityUV);
+    vec2 texel=vec2(.74/3840.,.74/2816.);
+    float neighbours=texture(regionTex,cityUV+texel.xy).r+texture(regionTex,cityUV-texel.xy).r+texture(regionTex,cityUV+vec2(texel.x,-texel.y)).r+texture(regionTex,cityUV+vec2(-texel.x,texel.y)).r;
+    float roadEdge=mix(cover.r,neighbours*.25,.41)-.5;
+    int useCode=roadEdge>0.?6:cover.g>.388?5:cover.b>.4?4:cover.a>.7?3:cover.a>.34?2:cover.a>.12?1:0;
+    vec3 ortho=textureLod(aerialTex,cityUV,clamp(log2(dist*.012),0.,4.)).rgb;
+    float luma=dot(ortho,vec3(.29,.6,.11));
+    if(useCode==3){
+      river=true;
+      base=vec3(.12,.287,.263);
+      vec2 wave=pos.xz*.86;
+      vec2 ripple=vec2(noise(wave+clockTime*.36),noise(wave.yx*2.6-clockTime*.47));
+      n=normalize(vec3((ripple.x-.5)*.156,1.,(ripple.y-.5)*.138));
+      rough=.167;gloss=.28;
+    }else if(useCode>=4){
+      layer=useCode==4?7:5;coords=pos.xz*.48;
+      base=useCode==4?vec3(.67,.643,.596):useCode==5?vec3(.749,.719,.689):vec3(.485,.494,.511);
+      float stain=noise(.21*pos.xz)*.176+noise(pos.xz*2.7)*.107;
+      base*=.792+stain-.154*wet;
+      if(abs(roadEdge)<.026&&cover.g>.72){
+        base=mix(vec3(.384,.376,.373),vec3(.79,.766,.734),smoothstep(.001,.024,-roadEdge));
+      }
+      puddle=wet*smoothstep(.536,.813,noise(pos.xz*.25));
+    }else{
+      layer=5;coords=pos.xz*.44;
+      vec3 lawn=useCode==1?vec3(.243,.294,.149):vec3(.476,.529,.29);
+      bool garden=useCode!=0||ortho.g>ortho.r+.008;
+      base=mix(garden?lawn:vec3(.654,.638,.611),ortho*1.46,.48);
+      base*=.83+noise(pos.xz*.878)*.26;
+      if(useCode==1)visibility=.54;
+    }
+  }else if(mat==20){
     float road=texture(laneMap,area).r*12.75;
     bool main=road<2.56;
     layer=main?0:1;
@@ -210,6 +271,18 @@ void main(){
     if(mat==16)emit=base*base*(.06+dusk*.684);
   }else if(mat==17){
     emit=vec3(1.,.518,.194)*(.78+dusk*6.7);
+  }else if(mat==29){
+    vec2 p=uv*2.-1.;
+    float clump=noise(p*4.5+pos.xz*.53);
+    float branch=noise(p*13.+pos.y*.43);
+    float leaf=noise(p*41.+pos.xz*2.6);
+    float density=clump*.63+branch*.53+leaf*.67;
+    if(dot(p,p)*.64+.57>density)discard;
+    float volume=clamp(.84-p.y*.38-dot(p,p)*.32,0.,1.);
+    n=normalize(geo*.49+vec3(p.x*.44,volume-.36,p.y*.34)+vec3(clump,leaf,branch)-.49);
+    ao*=.56+volume*.44;
+    base*=(.52+leaf*.54+branch*.35)*mix(.84,1.18,volume);
+    gloss=.012; rough=.84;
   }else if(mat==18){
     vec2 p=uv*2.-1.;
     if(dot(p,p)>1.-.29*noise(p*9.))discard;
@@ -279,7 +352,11 @@ void main(){
   if((metal>0.||mat==19)&&pass!=2){
     col+=decode(textureLod(probe,refl,3.).rgb)*base*(.19+.38*fres);
   }
-  if(mat==20&&wet>.01&&pass==0){
+  if(river){
+    vec3 r=pass==2?sky(refl)*.39:decode(textureLod(probe,refl,2.4).rgb);
+    col=mix(col,r,.14+.72*fres);
+  }
+  if(mat==20&&!river&&wet>.01&&pass==0){
     vec2 k=gl_FragCoord.xy/resolution;
     vec2 delta=n.xz*.083+vec2(noise(pos.zx*3.)-.5,noise(pos.xz*2.)-.5)*.009;
     vec3 r=decode(textureLod(mirrorMap,clamp(k+delta,vec2(.001),vec2(.999)),mix(2.24,.64,puddle)).rgb);
@@ -287,8 +364,13 @@ void main(){
     col=col*(1.-weight)+r*weight;
   }
   float fog=1.-exp(-dist*(.00103+.00112*dusk+.00034*wet));
+  float flight=smoothstep(8.,45.,elevation);
+  fog=mix(mix(fog,1.,smoothstep(225.,426.,dist)),1.-exp(-dist*.000591),flight);
   vec3 haze=mix(vec3(.365,.496,.621),vec3(.058,.092,.162),dusk)+sunColor*pow(max(0.,dot(-view,sun)),6.)*.087;
-  frag=encode(mix(col,haze,fog));
+  vec3 shaded=mix(col,haze,fog);
+  float radius=length(eye.xz-pos.xz);
+  if(flight>.001&&radius>229.)shaded=mix(shaded,distantTerrain(cityUV,radius),flight*smoothstep(229.,352.,radius));
+  frag=encode(shaded);
 }`;
 export const meter = `#version 300 es
 precision highp float;
@@ -323,7 +405,7 @@ in vec2 tc;
 out vec4 frag;
 float depth(vec2 st){
  float z=texture(depthTex,st).r;
- return .055/(1.-z*(1.-.055/460.));
+ return .055/(1.-z*(1.-.055/5300.));
 }
 float grain(vec2 p){
  vec3 q=fract(vec3(p,floor(clockTime*45.))*.1031);

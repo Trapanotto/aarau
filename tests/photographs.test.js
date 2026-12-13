@@ -24,13 +24,15 @@ test('Jede referenzierte Fotografie ist vorhanden und wird innerhalb ihrer Bildg
   const world = {
     height: groundMap(new Int16Array(Uint8Array.from(read('terrain.bin')).buffer)),
     uv: {},
+    catalog: JSON.parse(read('businesses.json')),
+    labelFor: () => undefined,
     lights: [],
     colliders: [],
     block: () => {},
   };
   landmarks(mesh, world);
   for (const side of JSON.parse(read('city.json'))[1]) {
-    if (shops[side[0]] || [268,545,355,664].includes(side[0])) makeFacade(mesh, side, true, world);
+    if (shops[side[0]] || [268, 545, 355, 664].includes(side[0])) makeFacade(mesh, side, true, world);
   }
   for (let i = 0; i < mesh.n * 10; i += 10) {
     const mat = mesh.v[i + 8];

@@ -23,6 +23,12 @@ async function fetchAsset(name, format = 'arrayBuffer') {
     const unpacked = blob.stream().pipeThrough(new DecompressionStream('gzip'));
     return new Response(unpacked)[format]();
   }
+  if (name.startsWith('region/')) {
+    const response = await fetch('./public/' + name);
+    if (!response.ok) throw Error('Fehlende Stadtdatei ' + name);
+    if (format === 'blob') return response.blob();
+    return new Response(response.body.pipeThrough(new DecompressionStream('gzip')))[format]();
+  }
   if (name.endsWith('.bin') && location.protocol === 'https:' && typeof DecompressionStream !== 'undefined') {
     const packed = await fetch('./public/packed/' + name + '.gz');
     if (packed.ok) {
@@ -132,14 +138,14 @@ export async function createEngine(canvas, onProgress) {
     gl.generateMipmap(A);
     return t;
   }
-  function grid(data, n, format) {
+  function grid(data, n, format, h = n) {
     const t = tex(T, false);
     gl.texImage2D(
       T,
       0,
       format === gl.RED ? gl.R8 : gl.RGBA8,
       n,
-      n,
+      h,
       0,
       format,
       gl.UNSIGNED_BYTE,
@@ -254,6 +260,13 @@ export async function createEngine(canvas, onProgress) {
     series(4, (i) => jpeg('env' + i)),
     series(sources.length, (i) => jpeg('facade' + i)),
     fetchAsset('sky.bin'),
+    fetchAsset('region/surface.bin'),
+    fetchAsset('region/relief.bin'),
+    fetchAsset('region/buildings.bin'),
+    fetchAsset('region/features.bin', 'json'),
+    jpeg('region/aerial'),
+    fetchAsset('businesses.json', 'json'),
+    fetchAsset('region/materials.bin'),
   ]);
   const scene = program(gl, shaders.vertex, shaders.fragment),
     sky = program(gl, shaders.screenVertex, shaders.skyFragment);
@@ -262,16 +275,37 @@ export async function createEngine(canvas, onProgress) {
     post = program(gl, shaders.screenVertex, shaders.grade);
   const { canvas: sheet, uv } = makeAtlas();
   const atlas = imageTex(sheet);
-  const signs = shopPrints();
-  Object.assign(uv, signs.rects);
   onProgress(0.32);
-  const [city, streets, tris, heights, ao, lanes, diffuse, pbr, rooms, skies, photos, visibility] =
-    await loading;
+  const [
+    city,
+    streets,
+    tris,
+    heights,
+    ao,
+    lanes,
+    diffuse,
+    pbr,
+    rooms,
+    skies,
+    photos,
+    visibility,
+    surface,
+    relief,
+    models,
+    features,
+    aerial,
+    catalog,
+    materials,
+  ] = await loading;
+  const signs = shopPrints(catalog);
+  Object.assign(uv, signs.rects);
   const horizon = tex(gl.TEXTURE_3D, false);
   gl.texParameteri(horizon.type, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE);
   gl.texImage3D(horizon.type, 0, gl.R8, 384, 384, 8, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(visibility));
   onProgress(0.61);
   const maps = {
+    regionTex: grid(materials, 3840, gl.RGBA, 2816),
+    aerialTex: imageTex(aerial),
     diffuseTex: arrayTex(diffuse),
     pbrTex: arrayTex(pbr),
     interiors: arrayTex(rooms),
@@ -290,6 +324,13 @@ export async function createEngine(canvas, onProgress) {
     noCube = { type: C, id: null };
   const meters = [framebuffer(1, 1, 'meter'), framebuffer(1, 1, 'meter')];
   const world = buildWorld(gl, {
+    catalog,
+    region: {
+      surface: new Uint8Array(surface),
+      relief: new Int16Array(relief),
+      models: new Int16Array(models),
+      features,
+    },
     city,
     streets,
     triangles: new Int16Array(tris),
@@ -354,7 +395,18 @@ export async function createEngine(canvas, onProgress) {
       .slice(0, 10)
       .flat();
     while (lamps.length < 30) lamps.push(999, 999, 999);
-    const common = { sun, sunColor: light, skyColor, wet, dusk, clockTime: time, ground, lightVP, lamps };
+    const common = {
+      elevation: Math.max(0, eye[1] - ground - 1.61),
+      sun,
+      sunColor: light,
+      skyColor,
+      wet,
+      dusk,
+      clockTime: time,
+      ground,
+      lightVP,
+      lamps,
+    };
     const skyTex = skyMaps[settings.weather];
     function drawView(target, axes, pass, fov) {
       const aspect = target.w / target.h;
@@ -364,7 +416,7 @@ export async function createEngine(canvas, onProgress) {
       gl.clear(gl.DEPTH_BUFFER_BIT);
       sky({ ...common, pass, rays }, { skyTex });
       triangle();
-      const vp = viewProjection(eye, axes, aspect, fov);
+      const vp = viewProjection(eye, axes, aspect, fov, 0.055, 5300);
       const from = pass === 1 ? [x, 2 * ground - y, z] : eye;
       scene(
         {
@@ -386,7 +438,7 @@ export async function createEngine(canvas, onProgress) {
       world.draw(eye, axes[2], false, pass === 1);
       return { rays, vp };
     }
-    if (changed || hypot(x - probePos[0], z - probePos[1]) > 6) {
+    if (changed || hypot(x - probePos[0], z - probePos[1]) > (camera.flying ? 25 : 6)) {
       probePos = [x, z];
       const faces = [
         [

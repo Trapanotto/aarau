@@ -1,42 +1,5 @@
 import { PI, sin, cos, rng } from './math.js';
 
-export const names = [
-  'CAFÉ  •  RATHAUS',
-  'ZUM OBEREN TOR',
-  'BUCHHANDLUNG',
-  'ATELIER  23',
-  'CONFISERIE',
-  'BROTHANDWERK',
-  'DIE BLUMEREI',
-  'WEIN & MEHR',
-  'OPTIK  AARAU',
-  'STADTAPOTHEKE',
-  'GELATERIA',
-  'KIOSK',
-  'BIJOUTERIE',
-  'KLEIDERHAUS',
-  'LA GALLERIA',
-  'ZUR KRONE',
-];
-export const colors = [
-  '#163932',
-  '#343338',
-  '#efdfbf',
-  '#303031',
-  '#702f32',
-  '#502e26',
-  '#dfddd1',
-  '#331e21',
-  '#f6f3e9',
-  '#1b584f',
-  '#8b3a2a',
-  '#203c60',
-  '#231f1e',
-  '#443c41',
-  '#dbd3c6',
-  '#732c29',
-];
-
 export function makeAtlas() {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 4096;
@@ -214,32 +177,6 @@ export function makeAtlas() {
       );
     text('✳', 240, 692, '#e9b978', '50px Georgia');
   });
-  for (let i = 0; i < 16; i++) {
-    const ink = [2, 6, 8, 14].includes(i) ? '#1e211e' : '#f8eaca';
-    paint('sign' + i, (i % 4) * 1024, 1536 + (i >> 2) * 208, 1024, 208, () => {
-      rect(0, 0, 1024, 208, colors[i]);
-      if (i % 3 === 1) {
-        ctx.strokeStyle = ink;
-        ctx.lineWidth = 3;
-        ctx.strokeRect(12, 12, 1000, 184);
-      }
-      text(names[i], 512, 108, ink, i % 3 ? 'bold 103px Georgia' : 'bold 92px Arial', 925);
-    });
-    paint('mark' + i, (i % 8) * 512, 2384 + (i >> 3) * 512, 512, 512, () => {
-      rect(0, 0, 512, 512, colors[i]);
-      circle(256, 256, 217, ink, 5);
-      circle(256, 256, 193, ink, 2);
-      text(
-        ['☕', 'T', 'B', '23', 'C', 'B', '✿', 'W', '◉', '✚', 'G', 'K', '♦', 'K', 'A', '♛'][i],
-        256,
-        241,
-        ink,
-        '187px Georgia',
-        300,
-      );
-      text('A A R A U', 256, 365, ink, 'bold 27px Arial');
-    });
-  }
   for (let i = 0; i < 6; i++)
     paint('eaves' + i, (i % 3) * 1344, 3424 + Math.floor(i / 3) * 320, 1344, 320, () => {
       const gold = '#e8bb70',

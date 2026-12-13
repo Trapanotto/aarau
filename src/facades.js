@@ -149,25 +149,13 @@ export function storefront(f, w, h, shop, uv, seed, lights, options = {}) {
     } else {
       f.box(x, 0.19, 0.141, span, 0.365, 0.162, M.granite, 0xb4a389, true);
       f.box(x, top - 0.49, 0.155, span, 0.056, 0.113, M.metal, frame, true);
-      if (i % 3 === 1 && span > 1) f.plane(x, 1.64, 0.141, 0.45, 0.45, M.print, 0xffffff, uv['mark' + shop]);
     }
   }
   f.box(0, top + 0.295, 0.145, w - 0.18, 0.6, 0.236, M.paint, frame, true);
   const width = min(w - 0.42, 4.72);
-  f.plane(0, top + 0.295, 0.27, width, 0.556, M.sign, 0xffffff, uv['sign' + shop]);
+  if (options.label) f.plane(0, top + 0.295, 0.27, width, 0.556, 26, 0xffffff, options.label);
   f.box(0, h - 0.065, 0.13, w, 0.127, 0.36, M.granite, trim, true);
   if (options.awning && w > 3.25) awning(f, 0, h - 0.19, w - 0.28, seed);
-  if (options.sign && w > 3.55) {
-    const right = f.at(w * 0.5 - 0.435, h + 0.45, 0, PI / 2);
-    right.box(0.59, 0.32, 0, 1.23, 0.049, 0.052, M.metal, iron);
-    right.box(0.09, 0.09, 0, 0.14, 0.69, 0.103, M.metal, iron);
-    for (const x of [0.51, 0.94]) right.box(x, 0.235, 0, 0.023, 0.23, 0.04, M.metal, iron);
-    right.box(0.725, -0.25, 0, 0.829, 0.83, 0.083, M.metal, iron);
-    for (const s of [-1, 1])
-      right
-        .at(0.725, -0.25, 0, s === 1 ? 0 : PI)
-        .plane(0, 0, 0.046, 0.776, 0.776, M.sign, 0xffffff, uv['mark' + shop]);
-  }
   if (options.lamp && h >= 3.52 && w < 10) lantern(f, -w * 0.5 + 0.33, h + 0.26, lights);
 }
 export function makeFacade(mesh, side, detail, world) {
@@ -194,8 +182,9 @@ export function makeFacade(mesh, side, detail, world) {
     dx = (w - 0.62) / n,
     ww = clamp(dx * 0.492, 0.68, 1.275);
   const shutter = dx > 2.09 && id !== 187 && (r() < 0.75 || id === 473) ? shutters[id % shutters.length] : 0;
-  const shop = { 187: 2, 454: 11, 473: 4, 373: 0, 390: 8, 638: 5, 660: 7, 255: 3, 214: 1 }[id] ?? seed % 16;
-  const retail = id !== 709 && (front || seed % 4 !== 0) && w > 3.3 && ground >= 2.88;
+  const shop = seed % 4;
+  const label = world.labelFor(x, z, x2, z2);
+  const retail = id !== 709 && (label || front) && w > 3.3 && ground >= 2.88;
   if (!detail) {
     for (let level = 0; level < levels; level++) {
       for (let i = 0; i < n; i++) {
@@ -211,7 +200,7 @@ export function makeFacade(mesh, side, detail, world) {
     storefront(f, w, ground, shop, uv, seed, lights, {
       awning:
         (id === 473 || id === 373 || id === 660 || (seed % 5 === 0 && id !== 95 && id !== 214)) && h > 5,
-      sign: id !== 454 && id !== 571 && id !== 95 && (front || seed % 3 === 0),
+      label,
       lamp: !front ? seed % 6 === 0 : seed % 3 === 1,
     });
   } else {
