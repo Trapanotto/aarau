@@ -23,3 +23,7 @@ Diese Bilder aus Wikimedia Commons wurden für die Texturen der WebGL-Szene neu 
 - [«Vordere Vorstadt.jpg»](https://commons.wikimedia.org/wiki/File:Vordere_Vorstadt.jpg) © Sandro Senn, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · facade17.jpg
 - [«Saxerhaus.jpg»](https://commons.wikimedia.org/wiki/File:Saxerhaus.jpg) © Sandro Senn, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · facade18.jpg
 - [«AAR001, Oberer Torturm, von Osten Aargau 20240407 0042.jpg»](https://commons.wikimedia.org/wiki/File:AAR001%2C_Oberer_Torturm%2C_von_Osten_Aargau_20240407_0042.jpg) © Tilman2007, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · facade19.jpg
+- [«20250606-AarauGare.jpg»](https://commons.wikimedia.org/wiki/File:20250606-AarauGare.jpg) © MHM55, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · facade20.jpg
+- [«20170602-Aarau-GareRoutière.jpg»](https://commons.wikimedia.org/wiki/File:20170602-Aarau-GareRouti%C3%A8re.jpg) © MHM55, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · facade21.jpg
+- [«Aarau-Bahnhof-2.jpg»](https://commons.wikimedia.org/wiki/File:Aarau-Bahnhof-2.jpg) © Alexey M., [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · facade22.jpg
+- [«Mercedes-Benz Citaro Postauto vorm Bahnhof Aarau (2021).jpg»](https://commons.wikimedia.org/wiki/File:Mercedes-Benz_Citaro_Postauto_vorm_Bahnhof_Aarau_%282021%29.jpg) © JoachimKohler-HB, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · facade23.jpg

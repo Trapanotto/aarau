@@ -1,6 +1,9 @@
 import { Mesh, M, Frame, tint } from './mesh.js';
 import { hypot, clamp, mix, cos, sin, PI, rng, min, max } from './math.js';
 
+import { streetFixture, balconies } from './district.js';
+import { buildStation, stationGround, platformLevel } from './station.js';
+import { inSquare, stationFootprints, stationLocal } from './station-data.js';
 const size = 128,
   key = (x, z) => Math.floor(x / size) * 1000 + Math.floor(z / size);
 const paving = 0xd4cfc3,
@@ -60,7 +63,8 @@ export function decodeCity(data) {
       get(x, z).buildings.push(b);
     }
   }
-  for (const p of features.points) get(p[1], p[2]).points.push(p);
+  for (const p of features.points) if (!inSquare(p[1], p[2])) get(p[1], p[2]).points.push(p);
+  for (const p of data.details ?? []) get(p[1], p[2]).points.push(p);
   for (const [line, width] of features.markings) {
     for (let i = 1; i < line.length; i++) {
       const [x, z] = line[i - 1],
@@ -108,6 +112,10 @@ export function decodeCity(data) {
 }
 
 function shell(mesh, b) {
+  if (stationFootprints.has(b.id)) {
+    b.runs = [];
+    return;
+  }
   const { id, ox, oz, triangles: t } = b;
   const base = walls[id % walls.length],
     tile = roofs[id % roofs.length];
@@ -221,6 +229,7 @@ function openings(mesh, b, world, detail) {
       }
     }
     if (detail) {
+      if (!inSquare(x, z)) balconies(f, w, rows, h, pitch, columns, b.id);
       f.box(0, 0.214, 0.04, w, 0.693, 0.112, M.granite, 0x9a968f, true);
       f.column(0.5 * w - 0.171, 0, 0.116, 0.052, 0.052, h, M.metal, 0x665b55, 6, false);
       f.box(0, h - 0.115, 0.046, w, 0.13, 0.287, M.metal, 0x6c625a, true);
@@ -235,7 +244,7 @@ function openings(mesh, b, world, detail) {
 function streets(m, c, world) {
   const height = world.height;
   for (const [x, z, u, v, width] of c.lines) {
-    if (x > -188 && x < 86 && z > -195 && z < 122) continue;
+    if ((x > -188 && x < 86 && z > -195 && z < 122) || inSquare((x + u) / 2, (z + v) / 2)) continue;
     const d = hypot(u - x, v - z);
     const f = new Frame(m, x, 0, z, (u - x) / d, (v - z) / d);
     const count = Math.ceil(d / 2.75);
@@ -316,7 +325,12 @@ function vegetation(m, c, region, world) {
       g.at(0, 0, 0, 1.57).plane(0, 0, 0, size * 0.899, size * 1.12, M.canopy, color);
     }
   }
-  for (const [type, x, z] of c.points) {
+  for (const point of c.points) {
+    const [type, x, z] = point;
+    if (point.length > 3) {
+      streetFixture(m, world, point);
+      continue;
+    }
     if (type === 'tree') tree(x, z, false);
     const f = new Frame(m, x, world.height(x, z), z);
     if (type === 'bench') {
@@ -388,7 +402,7 @@ export function connectCity(gl, world, region) {
   world.height = (x, z) => {
     const border = min(x + 256, z + 256, 128 - x, 128 - z);
     if (border > 9) return old(x, z);
-    const y = region.altitude(x, z);
+    const y = stationGround(x, z, region.altitude(x, z));
     return border <= 0 ? y : mix(y, old(x, z), border / 9);
   };
   world.region = region;
@@ -401,8 +415,9 @@ export function connectCity(gl, world, region) {
         if (hypot(x - mix(a, u, t), z - mix(b, v, t)) < w * 0.5 + 0.245) y = max(y, mix(y0, y1, t));
       }
     }
-    return y;
+    return platformLevel(x, z, y);
   };
+  let station = null;
   const abs = Math.abs;
   world.regionEdges = collisions;
   // Land only on a mapped path, outside all surveyed walls and street furniture.
@@ -410,7 +425,11 @@ export function connectCity(gl, world, region) {
     world.prepare(x, z);
     const safe = (x, z) => {
       const code = region.sample(x, z);
-      if (code < 133 || code > 136) return false;
+      if ((code < 133 || code > 136) && !inSquare(x, z)) return false;
+      if (inSquare(x, z)) {
+        const [a, b] = stationLocal(x, z);
+        if (b > 30 && [41, 56.5, 71.65].every((v) => Math.abs(b - v) > 3.75)) return false;
+      }
       const inside = (edges) => {
         let filled = false;
         for (const [a, b, u, v] of edges) {
@@ -421,6 +440,7 @@ export function connectCity(gl, world, region) {
         return filled;
       };
       if (Math.abs(x) < 323 && Math.abs(z) < 323 && inside(world.colliders)) return false;
+      if (station && inSquare(x, z) && inside(station.walls)) return false;
       for (const c of nearby.values()) {
         if (hypot(c.x - x, c.z - z) > 215) continue;
         for (const b of c.buildings) if (inside(b.runs)) return false;
@@ -459,6 +479,20 @@ export function connectCity(gl, world, region) {
         nearby.delete(k);
       }
     collisions.length = 0;
+    if (hypot(x - 517, z - 35) < 600) {
+      if (!station) {
+        const { mesh, walls } = buildStation(world.uv);
+        station = { model: mesh.upload(gl), walls };
+      }
+      for (const e of station.walls)
+        if (
+          x > min(e[0], e[2]) - 11 &&
+          x < max(e[0], e[2]) + 11 &&
+          z > min(e[1], e[3]) - 11 &&
+          z < max(e[1], e[3]) + 11
+        )
+          collisions.push(e);
+    }
     for (let u = i - 4; u <= i + 4; u++)
       for (let v = j - 4; v <= j + 4; v++) {
         const cx = (u + 0.5) * size,
@@ -508,6 +542,7 @@ export function connectCity(gl, world, region) {
       }
   }
   function draw(pos, fwd, shadow, mirror) {
+    if (station && hypot(pos[0] - 517, pos[2] - 35) < (shadow ? 294 : 554)) station.model.draw();
     if (!shadow && !mirror && pos[1] - world.height(pos[0], pos[2]) > 10) {
       if (!landscape) landscape = horizon();
       landscape?.draw();

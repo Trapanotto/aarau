@@ -1,5 +1,6 @@
 import { PI, sin, cos, rng } from './math.js';
 
+import { stationAtlas } from './station-data.js';
 export function makeAtlas() {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 4096;
@@ -205,5 +206,6 @@ export function makeAtlas() {
     rect(236, 0, 24, 752, '#eae5dc');
     for (const y of [0, 227, 510, 730]) rect(0, y, 496, 17, '#d6d4c8');
   });
+  stationAtlas(ctx, paint, rect, text);
   return { canvas, uv };
 }

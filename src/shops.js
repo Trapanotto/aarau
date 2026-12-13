@@ -43,7 +43,7 @@ export const shops = {
   214: [20, '', 0xf7ebd6, 0x483f3a, 4, 'fashion', '#f6f4f1', '#2a2d2e'],
 };
 
-export function shopPrints(catalog) {
+export function shopPrints(catalog, details = []) {
   const tenants = new Map(catalog.shops.filter((p) => p.building).map((p) => [p.building, p.name]));
   for (const [id, info] of Object.entries(shops)) {
     info[1] = tenants.get(Number(id)) ?? '';
@@ -72,21 +72,30 @@ export function shopPrints(catalog) {
   }
   // Keep type and source object linked even with multiple shops in the same building.
   const labels = catalog.shops.filter((p) => p.front);
+  const stops = new Set(details.filter((p) => p[0] === 'bus_stop').map((p) => p[5]));
+  for (const name of stops) labels.push({ id: 'stop:' + name, name: name || 'Bus', type: 'stop' });
   const slotHeight = Math.min(80, Math.floor(2048 / Math.ceil(labels.length / 16)));
   labels.forEach((row, i) => {
-    slot('osm' + row.id, (i % 16) * 256, 2048 + slotHeight * Math.floor(i / 16), 256, slotHeight, () => {
-      const color =
-        row.type === 'pharmacy'
-          ? '#15604e'
-          : ['bar', 'cafe', 'restaurant'].includes(row.type)
-            ? '#50342a'
-            : ['#214044', '#413a36', '#273753', '#7b3633'][i % 4];
-      c.fillStyle = i % 3 === 1 ? '#ebe7de' : color;
-      c.fillRect(0, 0, 256, slotHeight);
-      c.fillStyle = i % 3 === 1 ? color : '#f9f5ea';
-      c.font = 'bold ' + Math.min(35, slotHeight * 0.65) + 'px ' + (i % 3 ? 'Arial' : 'Georgia');
-      c.fillText(row.name, 128, slotHeight / 2 + 1, 236);
-    });
+    slot(
+      row.type === 'stop' ? row.id : 'osm' + row.id,
+      (i % 16) * 256,
+      2048 + slotHeight * Math.floor(i / 16),
+      256,
+      slotHeight,
+      () => {
+        const color =
+          row.type === 'pharmacy'
+            ? '#15604e'
+            : ['bar', 'cafe', 'restaurant'].includes(row.type)
+              ? '#50342a'
+              : ['#214044', '#413a36', '#273753', '#7b3633'][i % 4];
+        c.fillStyle = row.type === 'stop' ? '#123765' : i % 3 === 1 ? '#ebe7de' : color;
+        c.fillRect(0, 0, 256, slotHeight);
+        c.fillStyle = row.type === 'stop' ? '#fff' : i % 3 === 1 ? color : '#f9f5ea';
+        c.font = 'bold ' + Math.min(35, slotHeight * 0.65) + 'px ' + (i % 3 ? 'Arial' : 'Georgia');
+        c.fillText(row.name, 128, slotHeight / 2 + 1, 236);
+      },
+    );
   });
   Object.entries(shops).forEach(([key, [nr, name, , , , type, paper, ink]], i) => {
     const id = Number(key),

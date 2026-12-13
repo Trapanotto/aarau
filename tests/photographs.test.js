@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { buildStation } from '../src/station.js';
 import { Mesh } from '../src/mesh.js';
 import { sources } from '../src/photos.js';
 import { makeFacade } from '../src/facades.js';
@@ -34,15 +35,16 @@ test('Jede referenzierte Fotografie ist vorhanden und wird innerhalb ihrer Bildg
   for (const side of JSON.parse(read('city.json'))[1]) {
     if (shops[side[0]] || [268, 545, 355, 664].includes(side[0])) makeFacade(mesh, side, true, world);
   }
-  for (let i = 0; i < mesh.n * 10; i += 10) {
-    const mat = mesh.v[i + 8];
-    for (let j = 0; j < 9; j++) assert.ok(Number.isFinite(mesh.v[i + j]));
-    if (mat < 30) continue;
-    const layer = mat >= 50 ? mat - 50 : mat - 30;
-    assert.ok(layer < sources.length);
-    used.add(layer);
-    for (let j = 6; j <= 7; j++) assert.ok(mesh.v[i + j] >= 0 && mesh.v[i + j] <= 1);
-  }
+  for (const part of [mesh, buildStation({}).mesh])
+    for (let i = 0; i < part.n * 10; i += 10) {
+      const mat = part.v[i + 8];
+      for (let j = 0; j < 9; j++) assert.ok(Number.isFinite(part.v[i + j]));
+      if (mat < 30 || (mat >= 80 && mat <= 82)) continue;
+      const layer = mat >= 50 ? mat - 50 : mat - 30;
+      assert.ok(layer < sources.length);
+      used.add(layer);
+      for (let j = 6; j <= 7; j++) assert.ok(part.v[i + j] >= 0 && part.v[i + j] <= 1);
+    }
   assert.equal(used.size, sources.length);
   for (let i = 0; i < sources.length; i++) assert.equal(read('facade' + i + '.jpg').readUInt16BE(), 0xffd8);
 });

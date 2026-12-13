@@ -1,3 +1,6 @@
+import { stationDirectory, stationLocal, stationPoint, inSquare, units } from '../src/station-data.js';
+import { buildStation, platformLevel, stationGround } from '../src/station.js';
+import { move } from '../src/world.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -28,7 +31,7 @@ test('Gemeinde und auswählbare Startpunkte liegen im Gelände', () => {
   assert.equal(region.number, 7659);
   assert.ok(region.features.area > 12.3e6);
   for (const [name, x, z] of places) {
-    assert.ok(region.sample(x, z) >= 133, name);
+    assert.ok(region.sample(x, z) >= 133 || (inSquare(x, z) && region.sample(x, z) >= 128), name);
     assert.ok(Number.isFinite(region.altitude(x, z)), name);
   }
   assert.ok(region.sample(5300, 1222) < 128);
@@ -99,4 +102,37 @@ test('Die Kamera bleibt bei normalem Gehen innerhalb von zwei Zentimetern und 0,
         (0.3 * Math.PI) / 180,
     );
   }
+});
+
+test('Der Haupteingang führt vom Bahnhofplatz durch die Halle auf das erste Perron', () => {
+  const { walls } = buildStation({});
+  const world = { regionEdges: walls, region: { sample: () => 135 }, colliders: [] };
+  let [x, z] = stationPoint(14, -10);
+  const [u, v] = stationPoint(14, -9.94);
+  const dx = u - x,
+    dz = v - z;
+  for (let i = 0; i < 650; i++) {
+    [x, z] = move(world, x, z, dx, dz);
+    const height = platformLevel(x, z, stationGround(x, z, 0));
+    assert.ok(Math.abs(height) < 0.12);
+  }
+  const [a, b] = stationLocal(x, z);
+  assert.ok(Math.abs(a - 14) < 0.01 && Math.abs(b - 29) < 0.02);
+  [x, z] = stationPoint(-25, -5);
+  for (let i = 0; i < 100; i++) [x, z] = move(world, x, z, dx, dz);
+  assert.ok(stationLocal(x, z)[1] < 0, 'Schaufenster blockiert Durchgang');
+});
+test('Einträge auf Stadtebene und beide Betriebe am Rain 16 bleiben auffindbar', () => {
+  const rows = stationDirectory(catalog.shops);
+  const atRain = rows.filter((r) => r.street === 'Rain' && r.no === '16');
+  assert.deepEqual(atRain.map((r) => r.name).sort(), ['BottoniPiù', 'MKPHOTO']);
+  for (const [id, name, a, b] of units) {
+    const row = rows.find((r) => r.id === id);
+    assert.equal(row.name, name);
+    const [x, z] = stationLocal(...row.view);
+    assert.ok(x > a && x < b && z < 0, name);
+  }
+  const details = JSON.parse(data('details'));
+  assert.equal(details.length, 1086);
+  for (const [, x, z, t] of details) assert.ok([x, z, t].every(Number.isFinite));
 });

@@ -5,6 +5,28 @@ import { PI, unit, mul, basis, viewProjection, lightMatrix, hypot, min, max } fr
 import { makeAtlas } from './atlas.js';
 import { buildWorld } from './world.js';
 
+const zurich = new Intl.DateTimeFormat('de-CH', {
+  timeZone: 'Europe/Zurich',
+  hourCycle: 'h23',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+});
+let lastSecond = -1,
+  hands = [0, 0, 0];
+function stationTime() {
+  const now = Date.now(),
+    s = Math.floor(now / 1000);
+  if (lastSecond !== s) {
+    lastSecond = s;
+    const [hour, minute, sec] = zurich
+      .formatToParts(new Date(now))
+      .filter((p) => p.type !== 'literal')
+      .map((p) => Number(p.value));
+    hands = [((hour + minute / 60) * PI) / 6, (minute * PI) / 30, (sec * PI) / 30];
+  }
+  return hands;
+}
 const weather = [
   { sun: [0.29, 0.59, 0.94], light: [2.22, 1.745, 1.25], sky: [0.665, 0.821, 1.08], wet: 1, dusk: 0 },
   { sun: [0.16, 0.87, 0.47], light: [0.24, 0.235, 0.23], sky: [0.84, 0.929, 1.052], wet: 0, dusk: 0 },
@@ -267,6 +289,7 @@ export async function createEngine(canvas, onProgress) {
     jpeg('region/aerial'),
     fetchAsset('businesses.json', 'json'),
     fetchAsset('region/materials.bin'),
+    fetchAsset('region/details.bin', 'json'),
   ]);
   const scene = program(gl, shaders.vertex, shaders.fragment),
     sky = program(gl, shaders.screenVertex, shaders.skyFragment);
@@ -296,8 +319,9 @@ export async function createEngine(canvas, onProgress) {
     aerial,
     catalog,
     materials,
+    details,
   ] = await loading;
-  const signs = shopPrints(catalog);
+  const signs = shopPrints(catalog, details);
   Object.assign(uv, signs.rects);
   const horizon = tex(gl.TEXTURE_3D, false);
   gl.texParameteri(horizon.type, gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE);
@@ -330,6 +354,7 @@ export async function createEngine(canvas, onProgress) {
       relief: new Int16Array(relief),
       models: new Int16Array(models),
       features,
+      details,
     },
     city,
     streets,
@@ -384,7 +409,7 @@ export async function createEngine(canvas, onProgress) {
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.POLYGON_OFFSET_FILL);
       gl.polygonOffset(1.55, 1.74);
-      shadows({ vp: lightVP, pass: 0 });
+      shadows({ vp: lightVP, pass: 0, stationHands: stationTime() });
       world.draw(eye, axis[2], true);
       gl.disable(gl.POLYGON_OFFSET_FILL);
     }
@@ -396,6 +421,7 @@ export async function createEngine(canvas, onProgress) {
       .flat();
     while (lamps.length < 30) lamps.push(999, 999, 999);
     const common = {
+      stationHands: stationTime(),
       elevation: Math.max(0, eye[1] - ground - 1.61),
       sun,
       sunColor: light,

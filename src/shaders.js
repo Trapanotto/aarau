@@ -1,5 +1,6 @@
 export const vertex = `#version 300 es
 precision highp float;
+uniform vec3 stationHands;
 layout(location=0) in vec3 aPos;
 layout(location=1) in vec3 aNormal;
 layout(location=2) in vec2 aUV;
@@ -17,6 +18,12 @@ out vec4 tint;
 void main(){
   pos=aPos;normal=aNormal;uv=aUV;mat=int(aMat+.5);tint=aTint;
   vec3 p=aPos;
+  if(mat>=80 && mat<=82){
+    float angle=stationHands[mat-80];
+    vec2 l=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*aUV-aUV;
+    p+=vec3(-.92604*l.x,l.y,.377426*l.x);
+    pos=p;mat=8;
+  }
   if(mat==24||mat==28){
     float wind=sin(clockTime*2.16+aPos.y*2.5+aPos.x*1.74+aPos.z)*.047;
     p+=vec3(.66,.19,.83)*(wind*aUV.x);
@@ -169,6 +176,14 @@ void main(){
     above=10.;
     foot=0.;
   }
+  vec2 stationOffset=pos.xz-vec2(516.7,34.6);
+  vec2 plaza=mat2(.92604,.377426,-.377426,.92604)*stationOffset;
+  bool atStation=abs(plaza.x)<100.&&plaza.y> -51.&&plaza.y<30.;
+  bool underRoof=atStation&&plaza.y> -3.8&&plaza.y<24.&&pos.y<4.415;
+  if(underRoof){
+     float interior=smoothstep(-3.8,4.7,plaza.y)*(1.-smoothstep(17.,24.,plaza.y));
+     visibility*=mix(.91,.325,interior);
+  }
   bool river=false;
   int layer=mat;
   if(mat==20&&district){
@@ -203,6 +218,30 @@ void main(){
       base*=.83+noise(pos.xz*.878)*.26;
       if(useCode==1)visibility=.54;
     }
+    if(atStation){
+      river=false;layer=5;coords=plaza*.32;
+      bool lane=plaza.y< -17.&&plaza.x> -48.&&plaza.x<19.;
+      bool hall=plaza.y>0.&&plaza.y<24.;
+      float tile=hall?1.23:4.8;
+      vec2 edges=abs(fract(plaza/tile+.5)-.5)*tile;
+      float seam=min(edges.x,edges.y);
+      float q=noise(plaza*.33)*.131+noise(plaza*1.9)*.073;
+      base=(lane?vec3(.48,.476,.464):hall?vec3(.627,.626,.605):vec3(.753,.726,.69))*(.782+q);
+      base*=mix(.38,1.,smoothstep(.0,.029,seam));
+      if(lane&&abs(abs(plaza.y+35.)-1.66)<.051)base=vec3(1.);
+      if(abs(abs(plaza.x-14.)-.322)<.124&&plaza.y> -7.&&plaza.y<27.)base=vec3(.93);
+      if(hall){visibility=.36;puddle=0.;}
+      ao*=.72+.28*smoothstep(.0,1.12,abs(plaza.y));
+      float shade=length(max(abs(plaza-vec2(-8.,-28.61))-vec2(5.92,1.19),vec2(0.)));
+      ao*=mix(.21,1.,smoothstep(.0,1.17,shade));
+      if(plaza.y> -16.&&plaza.y< -8.){
+        for(int i=0;i<8;i++){
+          float x=float(i)*5.-35.+(i>3?2.:0.)+(i==7?3.:0.);
+          float d=distance(vec2(x,-11.6+1.27*sin(float(i)*4.38)),plaza);
+          ao*=mix(.18,1.,smoothstep(.91,1.68,d));
+        }
+      }
+    }
   }else if(mat==20){
     float road=texture(laneMap,area).r*12.75;
     bool main=road<2.56;
@@ -236,6 +275,11 @@ void main(){
     if(layer==5)rgb=vec3(dot(rgb,vec3(.48)));
     if(layer==2||layer==7)rgb=mix(rgb,vec3(dot(rgb,vec3(.35))),.56);
     if(mat==20)rgb=mix(rgb,vec3(dot(rgb,vec3(.34))),.52);
+    if(mat==20&&atStation){
+       rgb=mix(vec3(.789+.115*noise(plaza*21.)),rgb,.29);
+       strength*=.52;
+       base*=1.079;
+    }
     base*=rgb;
     rough=clamp(surf.b,.34,.97);
     mat3 tbn=tangentSpace(geo,pos,coords);
@@ -257,6 +301,20 @@ void main(){
       gloss=.008;
     }
     if(mat>=50)emit=rgb*rgb*vec3(.96,.79,.51)*(.12+dusk*1.12);
+    if(mat>=70){
+       n=geo;emit=rgb*rgb*vec3(.92,.96,1.)*(.178+.119*dusk);
+       if(mat==70){rough=.24;gloss=.072;base*=.86;}
+       if(mat==71){
+        vec2 sheet=plaza+vec2(14.,34.75);
+        float lace=noise(sheet*3.4)*.56+noise(sheet*21.)*.44;
+        vec2 weave=abs(fract((sheet+vec2(sheet.y*.326,sheet.x*.37)+.045*noise(sheet*1.47))*.75)-.5);
+        float thread=smoothstep(.001,.016,min(weave.x,weave.y));
+        rough=.62;gloss=.034;
+        emit=vec3(.18,.237,.327)*(.97-.48*dusk)*(.68+.62*lace)*(.57+.43*thread);
+        base*=mix(.51,1.,thread)*(.73+.55*lace);
+      }
+       if(mat==73){emit=rgb*rgb*.22;base*=1.03;}
+    }
   }else if(mat==25||mat==26||mat==28){
     vec4 label=texture(shopTex,uv);
     if(label.a<.5)discard;
@@ -319,6 +377,10 @@ void main(){
       if(sq<80.)local+=vec3(1.,.485,.181)*(.3+5.9*dusk)*max(.06,dot(normalize(l),n))/(.4+sq);
     }
   }
+  if(underRoof){
+     vec2 ceiling=vec2(mod(plaza.x+95.75,3.5)-1.75,mod(plaza.y+1.75,6.5)-3.25);
+     local+=vec3(1.,.864,.69)*(.052+dusk*.29)/(1.+.39*dot(ceiling,ceiling));
+  }
   vec3 diffuse=base*base*(ambient+local+sunColor*shadow*ndl)*(1.-metal*.53);
   if(mat==2 || mat==7)diffuse*=.76;
   if((mat>=42&&mat<=45)||mat==49)diffuse*=1.-.56*shadow*ndl*min(1.,sunColor.r);
@@ -346,7 +408,7 @@ void main(){
     col=col*base+.009*skyColor*(1.-dusk);
   }
   if(mat>=30&&pass!=2&&!(mat>=42&&mat<=44||mat==49)){
-    float glazing=mat>=50?.17:.061*(1.-smoothstep(.23,.52,dot(base,vec3(.3))));
+    float glazing=mat==70?.243:mat==71?.028:mat==73?.069:mat>=50?.17:.061*(1.-smoothstep(.23,.52,dot(base,vec3(.3))));
     col+=decode(textureLod(probe,refl,1.36).rgb)*glazing*(.46+fres);
   }
   if((metal>0.||mat==19)&&pass!=2){

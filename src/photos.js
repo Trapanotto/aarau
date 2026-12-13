@@ -109,4 +109,13 @@ export const sources = [
     by: 'Tilman2007',
     version: '4.0',
   },
+  { key: 300, title: '20250606-AarauGare.jpg', by: 'MHM55', version: '4.0' },
+  { key: 302, title: '20170602-Aarau-GareRoutière.jpg', by: 'MHM55', version: '4.0' },
+  { key: 304, title: 'Aarau-Bahnhof-2.jpg', by: 'Alexey M.', version: '4.0' },
+  {
+    key: 307,
+    title: 'Mercedes-Benz Citaro Postauto vorm Bahnhof Aarau (2021).jpg',
+    by: 'JoachimKohler-HB',
+    version: '4.0',
+  },
 ];

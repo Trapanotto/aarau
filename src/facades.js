@@ -1,3 +1,4 @@
+import { rainEntrance } from './rain.js';
 import { rathausFront } from './rathausgasse.js';
 import { shops } from './shops.js';
 import { M, Frame, tint } from './mesh.js';
@@ -200,12 +201,14 @@ export function makeFacade(mesh, side, detail, world) {
   }
   const mainShop = retail && h > 2.94;
   if (mainShop) {
-    storefront(f, w, ground, shop, uv, seed, lights, {
-      awning:
-        (id === 473 || id === 373 || id === 660 || (seed % 5 === 0 && id !== 95 && id !== 214)) && h > 5,
-      label,
-      lamp: !front ? seed % 6 === 0 : seed % 3 === 1,
-    });
+    if (id === 262 && label && label === uv.osmn1675849853) rainEntrance(f, w, ground, uv);
+    else
+      storefront(f, w, ground, shop, uv, seed, lights, {
+        awning:
+          (id === 473 || id === 373 || id === 660 || (seed % 5 === 0 && id !== 95 && id !== 214)) && h > 5,
+        label,
+        lamp: !front ? seed % 6 === 0 : seed % 3 === 1,
+      });
   } else {
     f.box(0, 0.21, 0.04, w, 0.61, 0.129, M.granite, 0xb3a894, true);
     const door = clamp(w * 0.37, 1, 1.91);

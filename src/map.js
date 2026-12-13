@@ -1,10 +1,14 @@
 // World metres relative to the Obertorturm. Labels also act as teleport targets.
+import { viewAt, stationDirectory } from './station-data.js';
 export const places = [
   ['Obertorturm', 11, 51, -0.298, 0.292],
   ['Rathausgasse', -42, -62, 2.54, 0.198],
   ['Vordere Vorstadt', 13, 65, 1.99, 0.255],
   ['Aarebrücke', -179, -356, -0.482, 0.068],
-  ['Bahnhof', 531, 20, 1.31, 0.11],
+  ['Bahnhof', ...viewAt(-12, -17, 11, 0), 0.375],
+  ['Bahnhofplatz', ...viewAt(-43, -12, -13, -29), 0.135],
+  ['Gleis 1', ...viewAt(-34, 28.5, 14, 28.5), 0.049],
+  ['Rain 16', -13.62, 103.86, -1.1221, 0.14],
   ['Schachen', -561, -119, -2.12, 0.089],
   ['Telli', 761, -547, 1.067, 0.148],
   ['Rohr', 3286, -1426, 1.594, 0.11],
@@ -141,7 +145,7 @@ export function initMap(player, go) {
       .replace(/[\u0300-\u036f]/g, '')
       .trim();
   // A cafe and a shop can share a name and address. Prefer the entry with a known front.
-  const terms = [...player.world.catalog.shops]
+  const terms = stationDirectory(player.world.catalog.shops)
     .sort((a, b) => Number(!!b.front) - Number(!!a.front))
     .map((row) => [fold(row.name + ' ' + row.street + ' ' + row.no), row]);
   function searchShops() {
@@ -160,7 +164,7 @@ export function initMap(player, go) {
       desc.textContent = address || 'Standort auf der Karte';
       entry.append(desc);
       entry.onclick = () => {
-        if (row.view) select(...row.view, 0.18, row.front);
+        if (row.view) select(...row.view, row.pitch ?? 0.18, row.front);
         else {
           const p = player.world.findPath(row.x, row.z);
           if (p) select(...p, Math.atan2(row.x - p[0], p[1] - row.z), 0.12);
@@ -170,7 +174,7 @@ export function initMap(player, go) {
       results.append(entry);
     }
     results.scrollTop = 0;
-    if (!results.childElementCount) results.textContent = 'Kein Eintrag in OpenStreetMap gefunden.';
+    if (!results.childElementCount) results.textContent = 'Kein passender Eintrag gefunden.';
   }
   search.oninput = searchShops;
   search.onkeydown = (e) => {
