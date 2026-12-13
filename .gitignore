@@ -1,0 +1,5 @@
+.work/
+.ruff_cache/
+node_modules/
+*.log
+dist/
