@@ -155,7 +155,10 @@ export function storefront(f, w, h, shop, uv, seed, lights, options = {}) {
   const width = min(w - 0.42, 4.72);
   if (options.label) f.plane(0, top + 0.295, 0.27, width, 0.556, 26, 0xffffff, options.label);
   f.box(0, h - 0.065, 0.13, w, 0.127, 0.36, M.granite, trim, true);
-  if (options.awning && w > 3.25) awning(f, 0, h - 0.19, w - 0.28, seed);
+  if (options.awning && w > 3.25) {
+    awning(f, 0, h - 0.19, w - 0.28, seed);
+    if (options.label) f.plane(0, h - 0.902, 1.363, min(width, 2.38), 0.322, 25, 0xffffff, options.label);
+  }
   if (options.lamp && h >= 3.52 && w < 10) lantern(f, -w * 0.5 + 0.33, h + 0.26, lights);
 }
 export function makeFacade(mesh, side, detail, world) {
