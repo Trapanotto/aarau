@@ -217,10 +217,14 @@ export function buildWorld(gl, { city, triangles, heights, streets, uv, region, 
     world.allLights = lights.concat(...Array.from(cells.values(), (c) => c.lights));
     return true;
   };
-  world.draw = (pos, fwd, shadow = false, mirror = false) => {
-    extension?.draw(pos, fwd, shadow, mirror);
+  world.draw = (pos, fwd, shadow = false, mirror = false, probe = false) => {
+    extension?.draw(pos, fwd, shadow, mirror, probe);
     const center = hypot(pos[0] + 64, pos[2] + 64);
-    if (center > 745) return;
+    if (
+      center > 745 &&
+      (shadow || mirror || probe || pos[1] - world.height(pos[0], pos[2]) <= 10 || center > 2300)
+    )
+      return;
     if (!mirror) ground.draw();
     base.draw();
     for (const { x, z, near, far } of cells.values()) {

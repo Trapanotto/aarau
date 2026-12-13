@@ -1,3 +1,4 @@
+import { distributeLines, borders, industrialFront, entry, shuttersAndTrim } from './urban.js';
 import { rainLevel } from './rain-row.js';
 import { Mesh, M, Frame, tint } from './mesh.js';
 import { hypot, clamp, mix, cos, sin, PI, rng, min, max } from './math.js';
@@ -14,7 +15,7 @@ const roofs = [0x9d6858, 0x8d8175, 0xaaaaa8, 0xa3735b, 0x937d75];
 const shutters = [0x567265, 0x742e2b, 0x5d6765, 0x52483d, 0x676c7a];
 
 export function decodeCity(data) {
-  const { surface, relief, models, features } = data;
+  const { surface, relief, features, urban } = data;
   for (let i = 0; i < relief.length; i++) if (i % 3840) relief[i] += relief[i - 1];
   function sample(x, z) {
     x = Math.floor(x + 2048);
@@ -40,29 +41,39 @@ export function decodeCity(data) {
         buildings: [],
         points: [],
         lines: [],
+        borders: [],
         decks: [],
       });
     return cells.get(k);
   }
-  let i = 0,
-    number = 0;
-  while (i < models.length) {
-    const ox = models[i++] * 256,
-      oz = models[i++] * 256,
-      n = models[i++];
-    for (let j = 0; j < n; j++) {
-      const count = models[i++],
-        rings = models[i++];
-      const triangles = models.subarray(i, i + count * 10);
-      i += count * 10;
-      const edges = models.subarray(i, i + rings * 4);
-      i += rings * 4;
-      if (edges.length !== rings * 4 || count <= 0) throw Error('Ungültiges Stadtmodell');
-      const x = ox + edges[0] * 0.02,
-        z = oz + edges[1] * 0.02;
-      const b = { id: number++, x, z, ox, oz, triangles, edges };
-      get(x, z).buildings.push(b);
+  let number = 0;
+  function readBlocks(models) {
+    let i = 0;
+    while (i < models.length) {
+      const ox = models[i++] * 256,
+        oz = models[i++] * 256,
+        n = models[i++];
+      for (let j = 0; j < n; j++) {
+        const count = models[i++],
+          rings = models[i++];
+        const triangles = models.subarray(i, i + count * 10);
+        i += count * 10;
+        const edges = models.subarray(i, i + rings * 4);
+        i += rings * 4;
+        if (edges.length !== rings * 4 || count <= 0) throw Error('Ungültiges Stadtmodell');
+        const x = ox + edges[0] * 0.02,
+          z = oz + edges[1] * 0.02;
+        const id = number++;
+        const b = { id, style: urban?.styles[id], x, z, ox, oz, triangles, edges };
+        get(x, z).buildings.push(b);
+      }
     }
+  }
+  readBlocks(data.models);
+  if (urban) {
+    if (urban.surveyCount !== number) throw Error('Stadtmodell und Gebäudezuordnung passen nicht zusammen');
+    readBlocks(Int16Array.from(urban.models));
+    distributeLines(urban.lines, get, sample);
   }
   for (const p of features.points) if (!inSquare(p[1], p[2])) get(p[1], p[2]).points.push(p);
   for (const p of data.details ?? []) get(p[1], p[2]).points.push(p);
@@ -109,7 +120,7 @@ export function decodeCity(data) {
       }
     }
   }
-  return { cells, get, decks, altitude, sample, number, features };
+  return { cells, get, decks, altitude, sample, number, features, addresses: urban?.addresses ?? [] };
 }
 
 function shell(mesh, b) {
@@ -121,13 +132,22 @@ function shell(mesh, b) {
   const base = walls[id % walls.length],
     tile = roofs[id % roofs.length];
   const point = (k) => [ox + t[k] * 0.02, t[k + 1] * 0.02, oz + t[k + 2] * 0.02];
-  const roofsAt = [];
+  const roofsAt = [],
+    wallTops = [];
   for (let k = 0; k < t.length; k += 10) {
     const roof = t[k] !== 0;
     const a = point(k + 1),
       c = point(k + 4),
       d = point(k + 7);
     if (roof) roofsAt.push(a, c, d);
+    else if (!b.runs)
+      for (const [l, r] of [
+        [a, c],
+        [c, d],
+        [d, a],
+      ]) {
+        if (hypot(l[0] - r[0], l[2] - r[2]) > 0.48) wallTops.push([l, r]);
+      }
     if (roof && Math.max(a[1], c[1], d[1]) - Math.min(a[1], c[1], d[1]) < 0.2) {
       mesh.face(a, c, d, null, M.granite, 0xa3a196);
     } else mesh.surface(a, c, d, roof, roof ? tile : base);
@@ -152,13 +172,34 @@ function shell(mesh, b) {
           best = d;
         }
       }
-      b.runs.push([x, z, u, v, top, width]);
+      // A gable ridge may be nearer to the plan edge than the eaves.
+      // Cap openings by the actual vertical wall at both ends and the centre.
+      const heights = [0.11, 0.5, 0.89].map((t) => {
+        const px = mix(x, u, t),
+          pz = mix(z, v, t);
+        let high = -Infinity;
+        for (const [l, r] of wallTops) {
+          const dx = r[0] - l[0],
+            dz = r[2] - l[2];
+          const j = clamp(((px - l[0]) * dx + (pz - l[2]) * dz) / (dx * dx + dz * dz));
+          if ((l[0] + dx * j - px) ** 2 + (l[2] + dz * j - pz) ** 2 < 0.1024)
+            high = max(high, mix(l[1], r[1], j));
+        }
+        return high;
+      });
+      const eave = min(...heights);
+      if (Number.isFinite(eave)) top = min(top, eave);
+      const continuous = Number.isFinite(eave) && max(...heights) - eave < 0.33;
+      b.runs.push([x, z, u, v, top, width, continuous]);
     }
   }
 }
 function openings(mesh, b, world, detail) {
   let entrance = false;
-  for (const [a, d, u, v, top, w] of b.runs) {
+  const style = b.style;
+  const business = style === 'public' || style === 'business';
+  const utility = style === 'hall' || style === 'outbuilding';
+  for (const [a, d, u, v, top, w, continuous] of b.runs) {
     if (w < 1.88 || !Number.isFinite(top)) continue;
     const x = (a + u) * 0.5,
       z = (d + v) * 0.5,
@@ -166,14 +207,20 @@ function openings(mesh, b, world, detail) {
     const h = top - y;
     if (h < 2.47 || h > 87) continue;
     const f = new Frame(mesh, x, y, z, (u - a) / w, (v - d) / w);
-    const rows = clamp(Math.round(h / 3.05), 1, 18),
+    const label = world.labelFor(a, d, u, v);
+    if (utility && !label) {
+      industrialFront(f, w, h, style, detail, !entrance, world.uv.window);
+      if (w > 2.8) entrance = true;
+      continue;
+    }
+    const rows = clamp(Math.round(h / (business ? 3.54 : 3.05)), 1, 18),
       columns = clamp(Math.floor(w / 2.73), 1, 26),
       pitch = w / columns;
     const wh = clamp((h / rows) * 0.517, 1.13, 1.97),
-      ww = clamp(pitch * 0.482, 0.89, 1.75);
-    const old = (b.id % 2 === 1 || b.id % 5 === 2) && rows < 5 && pitch > 2.86;
-    const trim = [0xf3eee6, 0x9f9786, 0x544030, 0xcac7be, 0xeeeeee][b.id % 5];
-    const label = world.labelFor(a, d, u, v);
+      ww = business ? min(pitch - 0.365, 2.947) : clamp(pitch * 0.482, 0.89, 1.75);
+    const old =
+      !business && (style === 'house' || b.id % 2 === 1 || b.id % 5 === 2) && rows < 5 && pitch > 2.86;
+    const trim = business ? 0x596369 : [0xf3eee6, 0x9f9786, 0x544030, 0xcac7be, 0xeeeeee][b.id % 5];
     if (label) {
       const width = min(w - 0.2, 9),
         s = clamp(h / rows, 2.6, 3.41);
@@ -199,9 +246,7 @@ function openings(mesh, b, world, detail) {
         if (j === 0 && label && Math.abs(xx) < 5) continue;
         const yy = (h * (j + 0.535)) / rows;
         if (door && j === 0 && i === Math.floor(columns / 2)) {
-          f.plane(xx, 1.084, 0.076, 1.277, 2.38, M.wood, 0x785e45);
-          f.plane(xx, 1.513, 0.091, 0.774, 0.846, M.glass, 0xfdfae9);
-          if (detail) f.box(xx + 0.474, 1.064, 0.126, 0.042, 0.349, 0.078, M.metal, paving);
+          entry(f, xx, style, detail);
           continue;
         }
         if (!detail) {
@@ -214,6 +259,7 @@ function openings(mesh, b, world, detail) {
         if ((i * 11 + j * 5 + b.id) % 7 === 1)
           f.plane(xx, yy + wh * 0.305, 0.119, ww, wh * 0.399, M.print, trim, world.uv.shutter0);
         if (old || b.id % 3 !== 1) f.plane(xx, yy + wh * 0.213, 0.104, ww, 0.043, M.paint, trim);
+        shuttersAndTrim(f, xx, yy, ww, wh, style, trim);
         f.box(xx, yy - wh / 2 - 0.04, 0.092, ww + 0.249, 0.114, 0.26, M.granite, paving, true);
         if (old)
           for (const s of [-1, 1])
@@ -230,11 +276,11 @@ function openings(mesh, b, world, detail) {
       }
     }
     if (detail) {
-      if (!inSquare(x, z)) balconies(f, w, rows, h, pitch, columns, b.id);
+      if (!business && !inSquare(x, z)) balconies(f, w, rows, h, pitch, columns, b.id);
       f.box(0, 0.214, 0.04, w, 0.693, 0.112, M.granite, 0x9a968f, true);
       f.column(0.5 * w - 0.171, 0, 0.116, 0.052, 0.052, h, M.metal, 0x665b55, 6, false);
-      f.box(0, h - 0.115, 0.046, w, 0.13, 0.287, M.metal, 0x6c625a, true);
-      if (rows <= 4 && b.id % 4) {
+      if (continuous) f.box(0, h - 0.115, 0.046, w, 0.13, 0.287, M.metal, 0x6c625a, true);
+      if (continuous && !business && rows <= 4 && b.id % 4) {
         f.box(0, h - 0.062, 0.251, w + 0.268, 0.134, 0.59, M.wood, 0x776454, true);
         f.box(0, h - 0.038, 0.569, w + 0.255, 0.142, 0.139, M.metal, 0x605b54, true);
       }
@@ -380,8 +426,32 @@ export function connectCity(gl, world, region) {
   const old = world.height;
   const nearby = new Map(),
     collisions = [];
-  // Distant terrain for the flight camera. Only the coarse mesh survives beyond
-  // the 3D neighbourhood, so the municipal extent stays visible from above.
+  // Stream detailed blocks around the viewer. Keep the surveyed silhouettes
+  // beyond that radius in flight without rebuilding windows or collision rings.
+  const skylineCells = Array.from(region.cells.values()).filter((c) => c.buildings.length);
+  function skyline(c) {
+    const mesh = new Mesh();
+    for (const { id, triangles: t, ox, oz } of c.buildings) {
+      if (stationFootprints.has(id)) continue;
+      const point = (k) => [ox + t[k] * 0.02, t[k + 1] * 0.02, oz + t[k + 2] * 0.02];
+      for (let k = 0; k < t.length; k += 10) {
+        const a = point(k + 1),
+          b = point(k + 4),
+          d = point(k + 7);
+        const roof = t[k] !== 0;
+        const flat = roof && max(a[1], b[1], d[1]) - min(a[1], b[1], d[1]) < 0.2;
+        mesh.face(
+          a,
+          b,
+          d,
+          null,
+          roof ? 86 : 85,
+          flat ? 0x999994 : roof ? roofs[id % roofs.length] : walls[id % walls.length],
+        );
+      }
+    }
+    return mesh.upload(gl);
+  }
   let landscape = null;
   function horizon() {
     const mesh = new Mesh();
@@ -515,6 +585,7 @@ export function connectCity(gl, world, region) {
         if (distance < 289 && !c.hasTrees) {
           const m = new Mesh();
           vegetation(m, c, region, world);
+          borders(m, c, world);
           c.trees = m.upload(gl);
           c.hasTrees = true;
         }
@@ -542,11 +613,25 @@ export function connectCity(gl, world, region) {
             }
       }
   }
-  function draw(pos, fwd, shadow, mirror) {
-    if (station && hypot(pos[0] - 517, pos[2] - 35) < (shadow ? 294 : 554)) station.model.draw();
-    if (!shadow && !mirror && pos[1] - world.height(pos[0], pos[2]) > 10) {
+  function draw(pos, fwd, shadow, mirror, probe) {
+    const high = !shadow && !mirror && !probe && pos[1] - world.height(pos[0], pos[2]) > 10;
+    const stationDistance = hypot(pos[0] - 517, pos[2] - 35);
+    if (high && !station && stationDistance < 2230) {
+      const { mesh, walls } = buildStation(world.uv);
+      station = { model: mesh.upload(gl), walls };
+    }
+    if (station && stationDistance < (shadow ? 294 : high ? 2230 : 554)) station.model.draw();
+    if (high) {
       if (!landscape) landscape = horizon();
       landscape?.draw();
+      for (const c of skylineCells) {
+        const dx = c.x - pos[0],
+          dz = c.z - pos[2],
+          d = hypot(dx, dz);
+        if (d > 2240 || (c.solid && d <= 486) || dx * fwd[0] + dz * fwd[2] < -93 - 0.139 * d) continue;
+        if (c.skyline === undefined) c.skyline = skyline(c);
+        c.skyline?.draw();
+      }
     }
     for (const c of nearby.values()) {
       const dx = c.x - pos[0],

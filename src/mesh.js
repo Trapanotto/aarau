@@ -23,6 +23,8 @@ export const M = {
   cloth: 22,
   litGlass: 23,
   canopy: 29,
+  hedge: 83,
+  wire: 84,
 };
 const scale = [0.4, 0.5, 0.245, 0.29, 0.4, 0.63, 0.42, 0.35];
 export const tint = (color, f) =>

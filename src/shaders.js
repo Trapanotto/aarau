@@ -36,6 +36,7 @@ precision highp float;
 in vec2 uv;
 flat in highp int mat;
 void main(){
+ if(mat==84)discard;
  if(mat==29){
    vec2 p=2.*uv-1.;
    if(dot(p,p)>.77)discard;
@@ -146,9 +147,30 @@ vec3 distantTerrain(vec2 st,float radius){
 void main(){
   if(pass==1&&pos.y<ground-.32)discard;
   vec3 view=normalize(eye-pos);
+  if(mat==85 || mat==86){
+    float radius=length(pos.xz-eye.xz);
+    vec3 n=normalize(normal);
+    if(dot(n,view)<0.)n=-n;
+    float light=max(0.,dot(n,sun));
+    float fog=1.-exp(-distance(pos,eye)*.000591);
+    vec3 haze=mix(vec3(.365,.496,.621),vec3(.058,.092,.162),dusk);
+    float flight=smoothstep(8.,45.,elevation);
+    vec3 albedo=tint.rgb*(mat==85?.83:.806);
+    if(mat==85){
+      vec2 st=vec2(dot(pos.xz,vec2(n.z,-n.x))*.335,pos.y*.327);
+      vec2 pane=abs(fract(st)-.5);
+      float windowMask=1.-smoothstep(.184,.315,max(pane.x,pane.y));
+      albedo*=mix(1.-.57*windowMask,.842,smoothstep(840.,1620.,radius));
+    }
+    vec3 lit=albedo*albedo*(skyColor*.52+sunColor*light*.74)*mix(1.,.43,dusk);
+    vec3 color=mix(haze,lit,(1.-fog)*flight);
+    if(radius>1440.)color=mix(color,distantTerrain(vec2(pos.xz+vec2(2048.,2816.))/vec2(7680.,5632.),radius),smoothstep(1440.,2110.,radius));
+    frag=encode(color);
+    return;
+  }
   if(mat==27){
     float radius=length(pos.xz-eye.xz);
-    if(radius<349.)discard;
+    if(radius<322.)discard;
     frag=encode(distantTerrain(uv,radius));
     return;
   }
@@ -288,6 +310,20 @@ void main(){
       rough=mix(rough,.27,wet*.68+puddle*.29);
       gloss+=wet*.064+puddle*.13;
     }
+  }else if(mat==83){
+    vec2 st=abs(geo.y)>.5?pos.xz:vec2(dot(pos.xz,vec2(geo.z,-geo.x)),pos.y);
+    float leaf=noise(st*48.);
+    float depth=noise(st*4.8)*.43+noise(st*14.)*.27+leaf*.52;
+    if(depth<.246)discard;
+    n=normalize(geo+vec3(leaf-.5,depth-.35,noise(st*18.2)-.5));
+    base*=.36+depth*.958;
+    gloss=.008;
+  }else if(mat==84){
+    vec2 diamond=vec2(uv.x+uv.y,uv.x-uv.y)*10.;
+    vec2 grid=abs(fract(diamond)-.5);
+    float fade=smoothstep(5.,23.,dist);
+    if(min(grid.x,grid.y)>.042-.027*fade)discard;
+    rough=.68;
   }else if(mat>=30){
     int photo=mat>=50?mat-50:mat-30;
     vec3 rgb=texture(facadeTex,vec3(uv,float(photo))).rgb;
@@ -385,7 +421,7 @@ void main(){
   }
   vec3 diffuse=base*base*(ambient+local+sunColor*shadow*ndl)*(1.-metal*.53);
   if(mat==2 || mat==7)diffuse*=.76;
-  if((mat>=42&&mat<=45)||mat==49||mat>=74)diffuse*=1.-.56*shadow*ndl*min(1.,sunColor.r);
+  if((mat>=42&&mat<=45)||mat==49||(mat>=74&&mat<80))diffuse*=1.-.56*shadow*ndl*min(1.,sunColor.r);
   if(mat==44)diffuse*=.48;
   vec3 col=diffuse+emit+sunColor*min(3.,spec*f0)*shadow*ndl;
   if((mat>=10&&mat<=14)||mat==23){
@@ -409,7 +445,7 @@ void main(){
     if(!shop)col+=ambient*vec3(.118,.099,.082)*curtain*(.48+smoothstep(.27,.5,abs(uv.x-.5)));
     col=col*base+.009*skyColor*(1.-dusk);
   }
-  if(mat>=30&&pass!=2&&!(mat>=42&&mat<=44||mat==49)){
+  if(mat>=30&&mat<80&&pass!=2&&!(mat>=42&&mat<=44||mat==49)){
     float glazing=mat==70?.243:mat==71?.028:mat==73?.069:mat>=50&&mat<74?.17:.061*(1.-smoothstep(.23,.52,dot(base,vec3(.3))));
     col+=decode(textureLod(probe,refl,1.36).rgb)*glazing*(.46+fres);
   }
@@ -433,7 +469,16 @@ void main(){
   vec3 haze=mix(vec3(.365,.496,.621),vec3(.058,.092,.162),dusk)+sunColor*pow(max(0.,dot(-view,sun)),6.)*.087;
   vec3 shaded=mix(col,haze,fog);
   float radius=length(eye.xz-pos.xz);
-  if(flight>.001&&radius>229.)shaded=mix(shaded,distantTerrain(cityUV,radius),flight*smoothstep(229.,352.,radius));
+  if(flight>.001&&radius>229.){
+    float blend=mat==20?smoothstep(229.,352.,radius):smoothstep(1440.,2110.,radius);
+    if(mat==3 && abs(geo.y)<.18 && district){
+      vec2 st=vec2(dot(pos.xz,vec2(geo.z,-geo.x))*.335,pos.y*.327);
+      vec2 pane=abs(fract(st)-.5);
+      float windowMask=1.-smoothstep(.184,.315,max(pane.x,pane.y));
+      shaded*=1.-.39*windowMask*flight*smoothstep(245.,365.,radius);
+    }
+    if(blend>0.)shaded=mix(shaded,distantTerrain(cityUV,radius),flight*blend);
+  }
   frag=encode(shaded);
 }`;
 export const meter = `#version 300 es

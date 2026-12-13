@@ -26,7 +26,7 @@ Der Start liegt auf der Vorderen Vorstadt mit Blick zum Obertorturm. Rechts nebe
 | Wieder einsteigen | Weitergehen anklicken |
 | Zum Ausgangspunkt | Runder Pfeil rechts neben Weitergehen |
 
-Auf der Stadtkarte kannst du einen beliebigen Punkt im hellen Gemeindegebiet oder einen von 14 Startpunkten wählen. Im Suchfeld findest du Geschäfte nach Name oder Adresse. Zu Fuss sucht die Engine einen nahen freien Weg. Wenn du im Flugmodus die Karte nutzt, behältst du deine Höhe über dem Boden. Die maximale Flughöhe beträgt 315 Meter. Mit F landest du auf einem Weg in der Nähe.
+Auf der Stadtkarte kannst du einen beliebigen Punkt im hellen Gemeindegebiet oder einen von 14 Startpunkten wählen. Im Suchfeld findest du Geschäfte sowie 4’352 Adressen aus OpenStreetMap. Gib z. B. «Hauptstrasse 41» in Rohr oder «Gönhardweg 39» ein. Bei 3’638 Adressen richtet sich der Blick von der zugehörigen Strasse zum Haus. Sonst sucht die Engine einen Weg nahe dem Adresspunkt. Die Suche zeigt bis zu 60 Treffer und berücksichtigt auch Schreibweisen ohne Akzente. Zu Fuss sucht die Engine einen nahen freien Weg. Wenn du im Flugmodus die Karte nutzt, behältst du deine Höhe über dem Boden. Die maximale Flughöhe beträgt 315 Meter. Mit F landest du auf einem Weg in der Nähe.
 
 Vor dem Start lässt sich die Lichtstimmung mit den Pfeilen unten rechts wechseln. Im Pausenmenü sind alle vier Varianten direkt wählbar. Bodycam auf null reduziert die Kopfbewegungen und die Linsenverzeichnung. Bei geringerer Grafikleistung die Renderauflösung auf 72 % stellen. Die Taste P öffnet auch dann das Menü, wenn der Browser die Mausfreigabe mit Esc selbst verarbeitet.
 
@@ -48,13 +48,19 @@ Links vom Eingang am Rain 16 folgen [Rain 18](https://www.openstreetmap.org/way/
 
 [Häuserzeile am Rain](previews/Rain-16-20.jpg) · [Blick nach links vom Eingang](previews/MKPHOTO-Links.jpg)
 
+## In den Quartieren
+
+[Stadtflug über Aarau](previews/Stadtflug.jpg) · [Telli](previews/Telli.jpg) · [Rohr](previews/Rohr.jpg)
+
+Für 4’451 Modelle ist ein Gebäudetyp aus OpenStreetMap zugeordnet. Die Engine verwendet unterschiedliche Bauteile für Wohnhäuser, gewerbliche und öffentliche Bauten, Hallen und Nebengebäude. Hecken, Mauern und Zäune folgen erfassten Linien. Randsteine sind aus Strassenachsen und angenommenen Breiten berechnet. Die Randsteine und Grundstücksgrenzen sind optische Details. Die Hausumrisse begrenzen die Bewegung zu Fuss.
+
 ## Stadtmöbel
 
 In den Quartieren kommen 1’086 weitere OSM-Punkte für Fussgängerübergänge, Ampeln, Bushaltestellen, Veloständer, Hydranten, Abfallkübel, Briefkästen und Poller hinzu. Die Modelle und ihre Ausrichtung sind vereinfacht. Balkone und Bepflanzung leitet die Engine aus der jeweiligen Fassade ab.
 
 ## Umfang und Genauigkeit
 
-Die Gemeindegrenze umfasst rund 12,34 km² einschliesslich Rohr. Zur Altstadt kommen 7’659 Gebäude aus swissBUILDINGS3D hinzu. 5’147 davon liegen in Aarau oder schneiden die Gemeindegrenze. Die übrigen Gebäude bilden die nahe Umgebung. Im Flug gehen die 3D-Modelle in ein Luftbild auf dem Höhenmodell über. Strassenbreiten, Brücken, Bahnlinien und Baumkronen sind vereinfacht. Für die Quartiere erzeugt die Engine Fenster und Türen aus der jeweiligen Gebäudekontur. Auf engen Wegen und bei Überführungen können einzelne Übergänge fehlen.
+Die Gemeindegrenze umfasst rund 12,34 km² einschliesslich Rohr. Zur Altstadt kommen 7’659 Gebäude aus swissBUILDINGS3D hinzu. 5’147 davon liegen in Aarau oder schneiden die Gemeindegrenze. Die übrigen Gebäude bilden die nahe Umgebung. Hinzu kommen 185 ergänzende OpenStreetMap-Grundrisse, darunter 167 Nebengebäude. Für diese Ergänzungen sind Dachformen und Höhen aus den verfügbaren Angaben und typischen Massen abgeleitet. Im Flug bleiben die 3D-Gebäudekonturen bis rund zwei Kilometer sichtbar. Danach übernimmt ein Luftbild auf dem Höhenmodell. Strassenbreiten, Brücken, Bahnlinien und Baumkronen sind vereinfacht. Für die Quartiere erzeugt die Engine Fenster und Türen aus der jeweiligen Gebäudekontur. Auf engen Wegen und bei Überführungen können einzelne Übergänge fehlen.
 
 Die grösste Detailtiefe hat der Weg über die Vordere Vorstadt zum Rathaus. Die Häuser übernehmen vermessene Grundformen und Dachgeometrie. Obertorturm und Torhaus sind eigenständige Modelle. Die Süd- und Ostansicht des Turms, beide Torseiten, die Häuserzeile um die Neue Apotheke und die Giebelfront des Saxerhauses verwenden perspektivisch angepasste Bildausschnitte. Turmuhr, Totentanz und Sonnenuhr sind eigenständige Flächen mit Nahaufnahmen. Das Innere Tor und das Rathaus erhielten zusätzliche, von Hand gezeichnete Bauteile. Für die Häuser an der Rathausgasse 20, 22 und 27, die Laterne, das Innere Tor und weitere markante Stellen sind Fotoausschnitte mit modellierten Bauteilen kombiniert. Zu den räumlichen Details gehören das Schaufenster des Uhrenladens, Fensterbänke, Geländer, Markisen, Schirme, Kartenständer und der Stadtbach. Andere Fenster, Schilder, Auslagen, gemalte Motive und die meisten Stadtmöbel sind gestalterische Annäherungen. Die Fotos stammen aus unterschiedlichen Jahren. Die Grunddaten für Beschriftungen und Geschäftssuche stammen aus einem lokal gespeicherten OpenStreetMap-Auszug vom 11. Dezember 2026. Aus 421 benannten Einträgen sind 248 Fassadenseiten zugeordnet. In der Altstadt wurden Adressen und Koordinaten mit den Gebäude-IDs abgeglichen. Ausserhalb der ausgewählten Häuser erfolgt die Zuordnung geometrisch über Gebäudeumriss, Position und Wegnähe. Ohne Zuordnung führt die Suche in die Umgebung des eingetragenen Punkts. Abweichungen von der tatsächlichen Belegung, dem Eingang und der Ladengestaltung sind möglich. Die Rekonstruktion ist ein 3D-Modell ohne Anspruch auf fotogrammetrische Genauigkeit. Die Turmuhren zeigen eine feste Zeit. Die Ladenauslagen verwenden Panoramen hinter der Verglasung. Bis auf die Bahnhofshalle sind Innenräume nicht begehbar. Abseits der Hauptgasse können an einzelnen Gebäuden Details fehlen oder sich überlagern. Die virtuellen Lichtstimmungen sind frei gestaltet.
 
@@ -88,7 +94,7 @@ Der Test verwendet die lokal gespeicherten Daten. Die Entwicklungsabhängigkeite
 
 - © swisstopo. [swissBUILDINGS3D 3.0](https://www.swisstopo.admin.ch/en/landscape-model-swissbuildings3d-3-0-beta), CityGML-Kachel 1089-14, Ausgabe 2024. [swissALTI3D](https://www.swisstopo.admin.ch/en/height-model-swissalti3d), Kachel 2645-1249, Ausgabe 2021, Rasterweite 0,5 m. [Nutzungsbedingungen](https://www.swisstopo.admin.ch/de/nutzungsbedingungen-kostenlose-geodaten-und-geodienste).
 - © swisstopo. [swissBOUNDARIES3D](https://www.swisstopo.admin.ch/de/landschaftsmodell-swissboundaries3d) für die Gemeindegrenze, [SWISSIMAGE](https://www.swisstopo.admin.ch/de/orthobilder-swissimage-10-cm) und swissALTI3D im 2-m-Raster für die Umgebung. Die verwendeten Gebäudekacheln stammen aus der Ausgabe 2024. [Liste der Geodaten](tools/region_sources.json).
-- Geschäfte, Strassenachsen, Flächen, Brunnen, Bäume und Bänke © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright). Die abgeleiteten Daten in public/assets/streets.json, public/assets/lanes.bin, [public/assets/businesses.json](public/assets/businesses.json) und den Stadtdateien features.bin, details.bin, materials.bin und surface.bin in public/region werden unter der [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/) bereitgestellt.
+- Adressen, ergänzende Hausumrisse, Gebäudetypen, Grundstücksbegrenzungen, Geschäfte, Strassenachsen, Flächen, Brunnen, Bäume und Bänke © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright). Die abgeleiteten Daten in public/assets/streets.json, public/assets/lanes.bin, [public/assets/businesses.json](public/assets/businesses.json) und den Stadtdateien features.bin, details.bin, [urban.bin](public/region/urban.bin), materials.bin und surface.bin in public/region werden unter der [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/) bereitgestellt.
 - [Poly Haven](https://polyhaven.com/license) stellt die verwendeten Materialkarten und Umgebungspanoramen unter CC0 bereit. Alle Assetnamen stehen in tools/pack.mjs.
 - Als visuelle Referenzen dienten das [Denkmalschutzinventar des Kantons Aargau](https://www.ag.ch/denkmalpflege/suche/detail.aspx?ID=1160), die Ansichten des [Oberen Turms](https://de.wikipedia.org/wiki/Oberer_Turm_(Aarau)) und des [Rathauses](https://de.wikipedia.org/wiki/Rathaus_Aarau) sowie die [Informationen zur Aarauer Altstadt](https://www.aarauinfo.ch/ausflug/aarau-auf-eigene-faust-entdecken). Die 27 verwendeten Fotografien von Wikimedia Commons sind mit Urheber, Lizenz und Bearbeitung in [FOTOS.md](FOTOS.md) dokumentiert. Die Bildnachweise gelten auch für die im Rundgang sichtbaren Fotoausschnitte und die Vorschaubilder.
 - Die OSM-Geschäftsnamen stammen aus dem [OSM-Extrakt für den Aargau](https://download.openstreetmap.fr/extracts/europe/switzerland/). Die Suche stellt keine Live-Abfragen.
@@ -120,6 +126,7 @@ python tools/region_areas.py
 python tools/region_ground.py
 python tools/region_details.py
 python tools/region_buildings.py
+python tools/region_urban.py
 python tools/region_shops.py
 python tools/region_fronts.py
 npm run build

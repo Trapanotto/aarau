@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { Player } from '../src/player.js';
-import { places } from '../src/map.js';
+import { addressSearch, places } from '../src/map.js';
 import { decodeCity } from '../src/region.js';
 
 const data = (name) =>
@@ -174,4 +174,62 @@ test('Rain 18 und 20 schliessen an 16 und 22 an und lassen den Gehweg frei', () 
     const row = rows.find((r) => r.street === 'Rain' && r.no === no && r.name === name);
     assert.deepEqual(move(world, ...row.view.slice(0, 2), 0, 0), row.view.slice(0, 2));
   }
+});
+
+test('Quartiere ergänzen den Bestand ohne bestehende Gebäude-IDs zu verschieben', () => {
+  const urban = JSON.parse(data('urban'));
+  const region = decodeCity({
+    surface: data('surface'),
+    relief: shorts('relief'),
+    models: shorts('buildings'),
+    features: JSON.parse(data('features')),
+    urban,
+  });
+  assert.equal(region.number, 7659 + 185);
+  assert.equal(new Set(urban.osmIds).size, 185);
+  assert.ok(!urban.osmIds.includes(400224819) && !urban.osmIds.includes(400224820));
+  let added = 0;
+  const borders = new Set();
+  for (const cell of region.cells.values()) {
+    for (const [type, h, x, z, u, v] of cell.borders) {
+      assert.ok(h > 0 && Math.hypot(x - u, z - v) <= 20.001);
+      borders.add(type);
+    }
+    for (const b of cell.buildings) {
+      if (b.id < urban.surveyCount) continue;
+      added++;
+      assert.ok(b.style && b.triangles.length >= 70 && b.edges.length >= 12);
+      const e = b.edges;
+      for (let i = 0; i < e.length; i += 4) {
+        assert.ok(e[i] !== e[i + 2] || e[i + 1] !== e[i + 3]);
+      }
+      for (let i = 0; i < b.triangles.length; i += 10)
+        assert.ok(b.triangles[i] === 0 || b.triangles[i] === 1);
+    }
+  }
+  assert.deepEqual(borders, new Set(['kerb', 'fence', 'hedge', 'wall', 'retaining_wall']));
+  assert.equal(added, urban.osmIds.length);
+  assert.equal(region.addresses.length, 4352);
+  const streets = region.addresses.filter((r) => r.length === 6);
+  assert.equal(streets.length, 3638);
+  assert.ok(
+    streets.every(([, , x, z, sx, sz]) => region.sample(sx, sz) >= 133 && Math.hypot(x - sx, z - sz) < 36.02),
+  );
+  assert.ok(region.addresses.every(([s, n, x, z]) => s && n && region.sample(x, z) >= 128));
+});
+test('Adresssuche findet Hausnummern in mehreren Quartieren, behält Geschäftsnamen und sortiert numerisch', () => {
+  const { addresses } = JSON.parse(data('urban'));
+  const search = addressSearch(catalog.shops, addresses);
+  for (const [query, no] of [
+    ['Zelglistrasse 6', '6'],
+    ['gonhardweg 39', '39'],
+    ['Hauptstraße 41', '41'],
+    ['  Schachen   25 ', '25'],
+    ['Rohrerstrasse 39', '39'],
+  ])
+    assert.equal(search(query)[0].no, no);
+  assert.equal(search('MKPHOTO')[0].name, 'MKPHOTO');
+  assert.equal(search('Ombak')[0].street, 'Bahnhofplatz');
+  assert.deepEqual(search('   '), []);
+  assert.ok(search('strasse').length <= 60);
 });

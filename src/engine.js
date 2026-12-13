@@ -290,6 +290,7 @@ export async function createEngine(canvas, onProgress) {
     fetchAsset('businesses.json', 'json'),
     fetchAsset('region/materials.bin'),
     fetchAsset('region/details.bin', 'json'),
+    fetchAsset('region/urban.bin', 'json'),
   ]);
   const scene = program(gl, shaders.vertex, shaders.fragment),
     sky = program(gl, shaders.screenVertex, shaders.skyFragment);
@@ -320,6 +321,7 @@ export async function createEngine(canvas, onProgress) {
     catalog,
     materials,
     details,
+    urban,
   ] = await loading;
   const signs = shopPrints(catalog, details);
   Object.assign(uv, signs.rects);
@@ -355,6 +357,7 @@ export async function createEngine(canvas, onProgress) {
       models: new Int16Array(models),
       features,
       details,
+      urban,
     },
     city,
     streets,
@@ -461,7 +464,7 @@ export async function createEngine(canvas, onProgress) {
           mirrorMap: pass === 0 && wet ? reflection.color : blank,
         },
       );
-      world.draw(eye, axes[2], false, pass === 1);
+      world.draw(eye, axes[2], false, pass === 1, pass === 2);
       return { rays, vp };
     }
     if (changed || hypot(x - probePos[0], z - probePos[1]) > (camera.flying ? 25 : 6)) {

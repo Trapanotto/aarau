@@ -23,6 +23,46 @@ const scale = 0.218,
 const sx = (x) => (x - left) * scale,
   sy = (z) => (z - top) * scale;
 
+// Keep named establishments ahead of duplicate addresses. An exact number
+// always beats a prefix (e.g. 5 before 50) even with several hundred hits.
+export function addressSearch(shops, addresses) {
+  const fold = (s) =>
+    s
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replaceAll('ß', 'ss')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const byName = stationDirectory(shops).sort((a, b) => Number(!!b.front) - Number(!!a.front));
+  const seen = new Set(),
+    terms = [];
+  function add(row) {
+    const address = fold([row.street, row.no].filter(Boolean).join(' '));
+    const term = fold((row.name || '') + ' ' + address);
+    if (!term || seen.has(term)) return;
+    seen.add(term);
+    terms.push({ row, term, address });
+  }
+  byName.forEach(add);
+  const collator = new Intl.Collator('de-CH', { numeric: true });
+  for (const [street, no, x, z, sx, sz] of [...addresses].sort(
+    (a, b) => collator.compare(a[0], b[0]) || collator.compare(a[1], b[1]),
+  ))
+    add({ street, no, x, z, sx, sz });
+  return (input) => {
+    const q = fold(input);
+    if (!q) return [];
+    const hits = [[], [], []];
+    for (const { term, address, row } of terms) {
+      if (!term.includes(q)) continue;
+      const rank = address === q || term === q ? 0 : term.startsWith(q) || address.startsWith(q) ? 1 : 2;
+      if (hits[rank].length < 60) hits[rank].push(row);
+    }
+    return hits.flat().slice(0, 60);
+  };
+}
+
 export function initMap(player, go) {
   const dialog = document.querySelector('#cityMap'),
     canvas = document.querySelector('#mapView'),
@@ -138,37 +178,26 @@ export function initMap(player, go) {
   }
   const search = document.querySelector('#businessSearch'),
     results = document.querySelector('#results');
-  const fold = (t) =>
-    t
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .trim();
-  // A cafe and a shop can share a name and address. Prefer the entry with a known front.
-  const terms = stationDirectory(player.world.catalog.shops)
-    .sort((a, b) => Number(!!b.front) - Number(!!a.front))
-    .map((row) => [fold(row.name + ' ' + row.street + ' ' + row.no), row]);
+  const lookup = addressSearch(player.world.catalog.shops, region.addresses);
   function searchShops() {
     results.replaceChildren();
-    const query = fold(search.value);
-    if (!query) return;
-    const names = new Set();
-    for (const [term, row] of terms) {
-      if (!term.includes(query)) continue;
+    if (!search.value.trim()) return;
+    for (const row of lookup(search.value)) {
       const address = [row.street, row.no].filter(Boolean).join(' ');
-      if (address && names.has(term)) continue;
-      names.add(term);
       const entry = document.createElement('button'),
         desc = document.createElement('span');
-      entry.textContent = row.name;
-      desc.textContent = address || 'Standort auf der Karte';
+      entry.textContent = row.name || address;
+      desc.textContent = row.name ? address || 'Standort auf der Karte' : 'Adresse';
       entry.append(desc);
       entry.onclick = () => {
         if (row.view) select(...row.view, row.pitch ?? 0.18, row.front);
         else {
-          const p = player.world.findPath(row.x, row.z);
-          if (p) select(...p, Math.atan2(row.x - p[0], p[1] - row.z), 0.12);
-          else document.querySelector('#mapInfo').textContent = 'Kein freier Weg im Umkreis gefunden.';
+          const p = player.world.findPath(row.sx ?? row.x, row.sz ?? row.z);
+          if (p) {
+            const distance = Math.hypot(row.x - p[0], row.z - p[1]);
+            const pitch = row.name ? 0.12 : Math.min(0.312, Math.atan2(2.17, Math.max(1, distance)));
+            select(...p, Math.atan2(row.x - p[0], p[1] - row.z), pitch);
+          } else document.querySelector('#mapInfo').textContent = 'Kein freier Weg im Umkreis gefunden.';
         }
       };
       results.append(entry);
