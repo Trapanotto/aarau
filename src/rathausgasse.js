@@ -18,6 +18,14 @@ const dimensions = [
   [600, 450],
   [780, 544],
   [1080, 720],
+  [560, 935],
+  [450, 300],
+  [450, 300],
+  [450, 675],
+  [480, 720],
+  [560, 443],
+  [500, 442],
+  [500, 954],
 ];
 
 // Survey coordinates on the reference images, ordered left to right, floor to roof.
@@ -539,12 +547,222 @@ function jeweller(f, w, uv, windowUnit) {
   bay.box(0, 1.543, 0.291, 1.539, 3.241, 0.58, M.paint, 0x212524);
   bay.plane(0, 1.47, 0.594, 1.379, 2.931, 57, white, photoUV(7, 323, 942, 397, 804));
 }
+
+// Oblique elevations. A grid follows both vanishing points while the shop
+// windows, cornices and projecting shutters remain separate surfaces.
+function photoGrid(f, index, w, z, rows) {
+  const [W, H] = dimensions[index];
+  for (let j = 1; j < rows.length; j++) {
+    const a = rows[j - 1],
+      b = rows[j];
+    for (let k = 0; k < 6; k++) {
+      const u = k / 6,
+        v = (k + 1) / 6;
+      const p = (r, t) => [(t - 0.5) * w, r[0], z];
+      const st = (r, t) => [mix(r[1], r[3], t) / W, mix(r[2], r[4], t) / H];
+      f.face(p(a, u), p(a, v), p(b, v), p(b, u), 30 + index, white, [
+        ...st(a, u),
+        ...st(a, v),
+        ...st(b, v),
+        ...st(b, u),
+      ]);
+    }
+  }
+}
+function saxer(f, w) {
+  const course = [
+    [-0.082, 96, 409, 393, 404],
+    [3.07, 94, 349, 389, 353],
+    [6.438, 96, 277, 389, 303],
+    [10.21, 103, 216, 392, 252],
+  ];
+  photoGrid(f, 18, w, 0.055, course);
+  const xy = (x, y) => [(x / 295) * w, 10.2 + y, 0.061];
+  const gable = [
+    [0, 104, 215, 392, 252],
+    [2.54, 146, 173, 356, 191],
+    [5.15, 189, 128, 331, 143],
+    [6.046, 213, 105, 323, 137],
+  ];
+  for (let k = 1; k < gable.length; k++) {
+    const [a, l, t, r, b] = gable[k - 1],
+      [y, x, j, u, v] = gable[k];
+    const p = (k, s) => xy(s * [147.5, 107, 72, 54][k], gable[k][0]);
+    f.face(p(k - 1, -1), p(k - 1, 1), p(k, 1), p(k, -1), 48, white, [
+      l / 500,
+      t / 442,
+      r / 500,
+      b / 442,
+      u / 500,
+      v / 442,
+      x / 500,
+      j / 442,
+    ]);
+    for (const s of [-1, 1]) {
+      const a = p(k - 1, s),
+        b = p(k, s);
+      f.face(a, b, [b[0], b[1], 1.31], [a[0], a[1], 1.31], 48, white, photoUV(18, 349, 183, 373, 161));
+      f.face(
+        [a[0], a[1], 1.32],
+        [b[0], b[1], 1.32],
+        [b[0], b[1] + 0.174, 1.32],
+        [a[0], a[1] + 0.174, 1.32],
+        M.paint,
+        0x501914,
+      );
+    }
+  }
+  for (const s of [-1, 1]) {
+    for (let h = 0.354; h < 10.2; h += 0.549)
+      f.box(s * (w / 2 - 0.259), h, 0.103, 0.614, 0.542, 0.239, M.granite, 0xa8a092);
+  }
+  for (let i = -2; i <= 2; i++)
+    for (const y of [3.884, 7.036]) {
+      f.box(i * w * 0.183, y, 0.155, 1.982, 0.111, 0.321, M.granite, 0x908473);
+    }
+  f.box(0, 10.257, 0.073, w, 0.192, 0.193, M.wood, 0x54332a);
+}
+function vorstadt(f, side, w, h, world, parts) {
+  const [id, x, z] = side;
+  if (id === 268 && x > 10 && z < 84) {
+    saxer(f, w);
+    return true;
+  }
+  if (id === 143 || (id === 501 && x > 40)) return true;
+  if (id === 473 && f.uz > 0.5) {
+    business(f, w, 3.524, id, world.uv);
+    photoGrid(f, 7, w, 0.109, [
+      [3.52, 84, 774, 374, 755],
+      [6.699, 86, 634, 375, 597],
+      [9.793, 86, 494, 375, 430],
+      [h - 0.218, 85, 384, 375, 266],
+    ]);
+    for (let j = 0; j < 3; j++)
+      for (let i = -1; i < 2; i++) {
+        const xx = i * w * 0.291,
+          yy = 3.86 + j * 3.106;
+        f.box(xx, yy, 0.191, 1.688, 0.095, 0.326, M.granite, stone, true);
+      }
+    f.box(0, h - 0.193, 0.127, w, 0.295, 0.536, M.granite, stone);
+    for (let i = 0.189 - w / 2; i < w / 2; i += 0.337)
+      f.box(i, h - 0.385, 0.269, 0.114, 0.163, 0.273, M.granite, stone);
+    jeweller(f, w, world.uv, parts.windowUnit);
+    parts.flag(f, w * 0.5 - 0.36, 6.62);
+    parts.lantern(f, w / 2 - 0.295, 3.228, world.lights);
+    return true;
+  }
+  if (id === 187 && z > 38) {
+    if (x < 0) return false;
+    if (x > 5) business(f, w, 3.426, id, world.uv);
+    else {
+      f.box(0, 1.634, 0.061, w, 3.644, 0.165, M.plaster, 0xf8f6ef);
+      f.box(w * 0.273, 1.473, 0.119, 3.608, 3.199, 0.186, M.paint, 0x434342);
+      f.plane(w * 0.273, 1.514, 0.225, 3.371, 2.961, M.shop + 1, 0x928980);
+      f.plane(w * 0.273, 3.463, 0.218, 2.636, 0.564, 26, white, world.uv.store187);
+    }
+    for (let i = -2; i <= 2; i++) {
+      const xx = i * w * 0.19;
+      for (let y = 4.828; y < 14; y += 3.315) {
+        f.box(xx, y, 0.052, w * 0.178, 1.5, 0.148, M.granite, 0xada79c, true);
+        f.plane(xx, y, 0.148, w * 0.163, 1.304, M.glass, 0x858788);
+        f.box(xx, y, 0.161, 0.053, 1.351, 0.071, M.metal, stone);
+        f.box(xx, y + 0.287, 0.161, w * 0.172, 0.061, 0.089, M.metal, stone);
+      }
+    }
+    if (x > 5) parts.flag(f, w / 2 - 0.29, 6.24);
+    return true;
+  }
+  if (![447, 545, 355, 664].includes(id) || f.uz < 0.78) return false;
+  if (id === 355) h = 12.96 - f.y;
+  const y = 3.73;
+  // Facade 11 is recessed above a single-storey shop in the survey.
+  if (id === 355) f.box(0, h * 0.5, -0.277, w, h, 0.554, M.plaster, 0xe8dfbd);
+  const data = {
+    447: [
+      [0, 2, 370, 114, 362],
+      [y, 2, 296, 114, 300],
+      [7, 2, 211, 114, 237],
+      [10, 2, 117, 114, 157],
+      [h, 2, 12, 114, 73],
+    ],
+    545: [
+      [0, 116, 361, 271, 354],
+      [y, 116, 279, 271, 288],
+      [7, 116, 218, 271, 235],
+      [10, 116, 151, 271, 181],
+      [h, 116, 79, 271, 125],
+    ],
+    355: [
+      [0, 272, 354, 358, 348],
+      [y, 272, 292, 358, 298],
+      [7, 272, 244, 358, 255],
+      [10, 272, 191, 358, 209],
+      [h, 272, 134, 358, 165],
+    ],
+    664: [
+      [0, 359, 347, 441, 342],
+      [y, 359, 298, 441, 303],
+      [7, 359, 249, 441, 262],
+      [10, 359, 205, 441, 223],
+      [h, 359, 162, 441, 184],
+    ],
+  };
+  photoGrid(f, 17, w, 0.119, data[id]);
+  f.box(0, 0.111, 0.151, w, 0.298, 0.296, M.granite, 0x797370);
+  f.box(0, y - 0.023, 0.174, w, 0.114, 0.391, M.metal, 0x50473c);
+  f.box(0, h - 0.057, 0.307, w, 0.205, 0.748, M.wood, 0x67452f);
+  if (id === 447) {
+    f.box(0, y + 0.516, 0.145, w, 0.898, 0.114, M.plaster, 0xf2eddf);
+    f.plane(0, y + 0.493, 0.216, 3.874, 0.659, 26, white, world.uv.store447);
+    for (let i = -1; i <= 1; i++) {
+      f.box(i * 1.568, 1.753, 0.231, 0.083, 3.482, 0.146, M.metal, iron);
+      for (let row = 0; row < 2; row++) {
+        f.box(i * 1.568 + 0.205, 0.445 + row * 0.286, 0.235, 1.322, 0.181, 0.271, M.wood, 0xcba782);
+        for (let k = 0; k < 14; k++)
+          f.column(
+            i * 1.568 + 0.202 + (k - 6) * 0.084,
+            0.532 + row * 0.286,
+            0.269,
+            0.046,
+            0.037,
+            0.059,
+            M.paint,
+            [0xe6a240, 0x84993b, 0xa64a24][(k + row + 1) % 3],
+            6,
+          );
+      }
+    }
+  }
+  for (const [i, row] of data[id].entries()) {
+    if (i < 2 || i > 3) continue;
+    const yy = row[0] - 0.082;
+    f.box(0, yy, 0.102, w, 0.034, 0.054, M.granite, 0xcab896);
+  }
+  for (const s of [-1, 1]) f.box(s * w * 0.467, 1.845, 0.193, 0.125, 3.67, 0.209, M.metal, iron);
+  if (id === 545 || id === 664) {
+    const l = -w * 0.443,
+      r = id === 664 ? w * 0.44 : w * 0.182;
+    f.face([l, 2.866, 1.57], [r, 2.866, 1.57], [r, y, 0.162], [l, y, 0.162], M.cloth, 0xf1e8dd);
+    f.box((l + r) / 2, 2.809, 1.583, r - l, 0.114, 0.106, M.cloth, stone);
+  }
+  if (id === 664) curvedEave(f, w, h - 0.427, 2.21, 1);
+  if (id === 355)
+    for (const [a, b] of [
+      [0.768, 0.246],
+      [0.252, 0.799],
+    ])
+      f.box(-w * 0.39, 3.883, 0.688, a, b, 0.29, M.paint, 0x088154);
+  f.column(-w / 2 + 0.094, 0, 0.231, 0.057, 0.057, h, M.metal, 0x625349, 8);
+  return true;
+}
 export function rathausFront(f, side, w, h, world, parts) {
   const [id, x, z, , z2] = side;
+  if (vorstadt(f, side, w, h, world, parts)) return true;
   if (!shops[id]) return false;
   const entrance =
     id === 473 ||
     id === 716 ||
+    ((id === 490 || id === 394) && f.uz > 0.8) ||
     (id === 187 && x > 5) ||
     (id === 454 && x > 1) ||
     (id === 215 && z > -23) ||

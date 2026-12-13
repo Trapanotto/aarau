@@ -4,12 +4,144 @@ import { business, photoUV, project } from './rathausgasse.js';
 import { lantern, windowUnit } from './facades.js';
 const iron = 0x303533,
   limestone = 0xeee5d3,
-  copper = 0x4c756c;
+  copper = 0x27594c;
 function hip(f, y, w, d, top, a, b, mat, color) {
   for (let i = 0; i < 4; i++) {
     const g = f.at(0, 0, 0, i * PI * 0.5);
     const [x, z, r, s] = i % 2 ? [d, w, b, a] : [w, d, a, b];
     g.face([-x, y, z], [x, y, z], [r, top, s], [-r, top, s], mat, color);
+  }
+}
+// Front elevation measured against the south and east reference photos.
+// The clock, painting and sundial use separate, closer photographs.
+function faceSouth(f, w) {
+  const white = 0xffffff;
+  const surface = f.at(0, 0, 0.014);
+  for (let k = 0; k < 2; k++) {
+    const y = k ? 3.87 : -1;
+    surface.plane(
+      0,
+      y + 2.44,
+      0,
+      w,
+      4.89,
+      42,
+      white,
+      k ? photoUV(12, 140, 679, 289, 645) : photoUV(12, 140, 739, 289, 708),
+    );
+  }
+  project(surface, 12, w, 6.22, 26.27, 0.014, [
+    [0, 135, 740, 291],
+    [0.315, 132, 623, 292],
+    [0.565, 136, 542, 287],
+    [1, 138, 401, 278],
+  ]);
+  // Stone belt, bevelled sills and sundial gnomon.
+  f.box(0, 21.136, 0.076, w + 0.19, 0.177, 0.32, M.granite, 0xd0bd9c);
+  f.box(0, 21.257, 0.118, w + 0.27, 0.083, 0.378, M.granite, 0xf4debb);
+  f.plane(0, 19.379, 0.087, 6.036, 2.818, 43, white, photoUV(13, 103, 201, 319, 110, 105, 324));
+  f.box(0, 17.967, 0.103, 6.098, 0.067, 0.146, M.granite, 0x9c8166);
+  f.plane(0, 16.858, 0.113, 3.765, 2.185, 43, white, photoUV(13, 142, 275, 276, 201, 145, 277));
+  f.face(
+    [0, 17.932, 0.11],
+    [0.022, 17.932, 0.11],
+    [0.022, 17.205, 1.043],
+    [-0.016, 17.205, 1.043],
+    M.metal,
+    iron,
+  );
+  const r = 2.345;
+  for (let i = 0; i < 80; i++) {
+    const p = (j, z) => [r * sin((j * PI) / 40) - 0.081, 29.44 + r * cos((j * PI) / 40), z];
+    const uv = (j) => [(211 + 79 * sin((j * PI) / 40)) / 450, (179 - 76 * cos((j * PI) / 40)) / 300];
+    f.face(p(i, 0.157), p(i + 1, 0.157), [-0.081, 29.44, 0.157], null, 44, white, [
+      ...uv(i),
+      ...uv(i + 1),
+      211 / 450,
+      179 / 300,
+    ]);
+    f.face(p(i, 0), p(i + 1, 0), p(i + 1, 0.157), p(i, 0.157), M.gold, 0xd8b279);
+  }
+  f.box(-0.081, 29.44, 0.21, 0.108, 0.11, 0.119, M.gold, 0xd9bf79);
+  for (const [height, xs] of [
+    [9.2, [-3.4, 3.15]],
+    [13.71, [0]],
+    [19.37, [-3.44, 3.44]],
+    [22.91, [-3.3, 0, 3.13]],
+    [27.69, [-3.29, 3.25]],
+    [31.09, [-3.52, 3.4]],
+  ]) {
+    for (const x of xs) {
+      const high = height > 25;
+      f.box(
+        x,
+        height - (high ? 0.72 : 1.022),
+        0.078,
+        high ? 0.683 : 0.576,
+        0.067,
+        0.203,
+        M.granite,
+        0xc5b292,
+      );
+    }
+  }
+}
+function faceEast(g, w) {
+  project(g, 19, w, 14.702, 17.865, 0.033, [
+    [0, 133, 660, 308],
+    [0.355, 129, 590, 314],
+    [1, 138, 421, 302],
+  ]);
+  project(g, 12, w, -0.7, 15.41, 0.031, [
+    [0, 137, 741, 290],
+    [1, 136, 616, 290],
+  ]);
+  g.box(0, 21.06, 0.067, w + 0.12, 0.174, 0.323, M.granite, limestone);
+}
+function gatePhoto(g, north, arch) {
+  const idx = north ? 16 : 15;
+  const point = (x, y) => {
+    const u = north ? (134 + x * 52) / 480 : (243 + x * 50) / 450;
+    const v = north
+      ? (y > 5.85 ? 348 - (y - 5.85) * 96 : 348 + (5.85 - y) * 37) / 720
+      : (584 - y * 41.81) / 675;
+    return [u, v];
+  };
+  const dir = north ? -1 : 1;
+  const draw = (x, y, b, t) => {
+    const lo = north ? 6.89 : 6.18;
+    g.face([x, y, 0.038], [b, t, 0.038], [b, lo, 0.038], [x, lo, 0.038], 30 + idx, 0xffffff, [
+      ...point(x, y),
+      ...point(b, t),
+      ...point(b, lo),
+      ...point(x, lo),
+    ]);
+  };
+  for (let j = 0; j < 40; j++) {
+    const [x, y] = arch((PI * j) / 40 - PI / 2),
+      [b, t] = arch((PI * (j + 1)) / 40 - PI / 2);
+    draw((x - 0.004) * dir, y + 0.02, (b + 0.004) * dir, t + 0.02);
+  }
+  if (north) {
+    // Stepped timber gallery over the northern opening.
+    g.box(-0.105, 8.008, 0.147, 7.737, 2.131, 0.489, M.wood, 0x743624);
+    project(g.at(-0.105, 0, 0), 16, 7.74, 6.906, 2.253, 0.407, [
+      [0, 18, 222, 418],
+      [1, 19, 122, 416],
+    ]);
+    g.box(-0.103, 6.899, 0.252, 7.853, 0.155, 0.516, M.wood, 0x8a3926);
+    for (let k = -6; k <= 6; k++) g.box(k * 0.572, 6.72, 0.224, 0.111, 0.311, 0.527, M.wood, 0x623727);
+
+    g.plane(3.209, 4.12, 0.071, 0.94, 5.462, 46, 0xffffff, photoUV(16, 287, 546, 344, 252));
+    g.plane(-3.078, 4.687, 0.068, 2.03, 4.44, 46, 0xffffff, photoUV(16, 25, 426, 100, 252));
+    g.plane(-3.078, 1.29, 0.069, 2.041, 2.652, 46, 0xffffff, photoUV(16, 302, 548, 402, 432));
+  } else {
+    g.plane(0.15, 7.628, 0.083, 7.54, 2.95, 45, 0xffffff, photoUV(15, 47, 293, 396, 165));
+    for (const x of [-2.644, -0.072, 2.499]) {
+      g.box(x, 7.189, 0.124, 0.969, 0.085, 0.253, M.granite, 0xd2ba91);
+      g.box(x, 8.789, 0.08, 0.991, 0.096, 0.197, M.granite, 0xbcb095);
+    }
+    g.plane(-0.191, 6.594, 0.168, 0.953, 1.216, 45, 0xffffff, photoUV(15, 201, 322, 248, 261));
   }
 }
 function tower(mesh, { uv, block }) {
@@ -22,7 +154,7 @@ function tower(mesh, { uv, block }) {
     const g = f.at(0, 0, 0, (k * PI) / 2).at(0, 0, depth);
     g.plane(0, 9.75, 0, w, 21.5, M.stone, 0xfdfdf8);
     g.plane(0, 26.63, 0, w, 12.26, M.slate, 0xfbfaf6);
-    for (let j = 0; j < 47; j++) {
+    for (let j = 0; j < (k === 0 || k === 3 ? 0 : 47); j++) {
       const height = 0.67,
         width = 0.49 + 0.49 * random();
       for (const s of [-1, 1]) {
@@ -41,29 +173,20 @@ function tower(mesh, { uv, block }) {
     }
     g.box(0, 21.16, 0.026, w + 0.16, 0.28, 0.39, M.granite, limestone);
     g.box(0, 32.47, 0.045, w + 0.19, 0.45, 0.34, M.wood, 0x877567);
-    const slit = (x, y, h = 1.65, width = 0.44) => {
-      g.box(x, y, 0.069, width + 0.321, h + 0.34, 0.184, M.granite, limestone, true);
-      g.plane(x, y, 0.163, width, h, M.paint, 0x241f1f);
-      g.plane(x + 0.07, y - 0.079, 0.165, width - 0.139, h - 0.157, M.glass, 0x8f8f88);
-      g.box(x, y + h * 0.53, 0.102, width + 0.51, 0.163, 0.32, M.granite, limestone, true);
-    };
-    for (const y of [5.14, 10.38, 15.17, 19.47, 23.17, 27.51, 31.27]) {
-      const edges = y !== 15.17 && y !== 5.14;
-      if (edges) for (const s of [-1, 1]) slit(s * 3.47, y, y > 25 ? 1.26 : 1.74);
-      if (!edges || y === 23.17 || (k % 2 === 1 && y > 24)) slit(0, y);
-    }
-    if (k % 2 === 0) {
+    if (k === 0) faceSouth(g, w);
+    else if (k === 3) faceEast(g, w);
+    else {
+      for (const y of [10.38, 19.47, 23.17, 27.51, 31.27])
+        for (const x of [-3.47, 3.47]) {
+          const h = y > 25 ? 1.26 : 1.74;
+          g.box(x, y, 0.069, 0.721, h + 0.319, 0.164, M.granite, limestone, true);
+          g.plane(x, y, 0.163, 0.44, h, M.glass, 0x50493e);
+        }
       if (k === 2) g.plane(0, 29.42, 0.18, 4.36, 4.35, 40, 0xffffff, photoUV(10, 120, 228, 241, 108));
-      else g.plane(0, 29.42, 0.171, 5.31, 5.31, M.print, 0xb4b1a8, uv.clock);
-      if (k === 0) {
-        g.plane(0, 19.42, 0.102, 6.14, 2.63, M.print, 0xaba697, uv.fresco);
-        g.plane(0, 17.042, 0.118, 3.82, 2.09, M.print, 0xbab5af, uv.dial);
-        g.box(0, 17.98, 0.55, 0.042, 0.049, 1.02, M.metal, iron);
-      }
     }
   }
-  hip(f, 32.62, 5.83, 5.51, 34.05, 4.81, 4.56, M.roof, 0xb6a08f);
-  hip(f, 34.05, 4.81, 4.56, 42.49, 1.49, 1.49, M.roof, 0xb8ada3);
+  hip(f, 32.62, 5.83, 5.51, 34.05, 4.81, 4.56, M.roof, 0x876453);
+  hip(f, 34.05, 4.81, 4.56, 42.49, 1.49, 1.49, M.roof, 0x927059);
   for (let k = 0; k < 4; k++) {
     const g = f.at(0, 0, 0, PI * 0.5 * k);
     for (const x of [-1.47, 1.47]) {
@@ -72,10 +195,20 @@ function tower(mesh, { uv, block }) {
       hip(g.at(x, 0, 4.09), 35.858, 0.65, 0.89, 36.689, 0.03, 0.23, M.roof, 0x99897f);
     }
   }
+  // Copper sheet seams and the two bells above the tiled roof.
+  for (let i = 1; i <= 13; i++) {
+    const t = i / 14;
+    const a = 1.102 - 1.035 * t;
+    hip(f, 48.63 + 11.15 * t, a, a, 48.71 + 11.15 * t, a - 0.008, a - 0.008, M.metal, 0x193f39);
+  }
   hip(f, 42.49, 1.49, 1.49, 44.43, 1.19, 1.19, M.metal, copper);
   f.box(0, 44.45, 0, 2.54, 0.25, 2.54, M.metal, iron);
   for (const x of [-1, 1]) for (const z of [-1, 1]) f.column(x, 44.44, z, 0.138, 0.132, 2.37, M.metal, iron);
-  f.column(0, 44.97, 0, 0.761, 0.31, 1.12, M.metal, 0x6b5f42, 18);
+  for (const x of [-0.426, 0.414]) {
+    f.column(x, 44.974, 0, 0.438, 0.272, 0.279, M.metal, 0x786249, 16);
+    f.column(x, 45.233, 0, 0.272, 0.162, 0.61, M.metal, 0x928269, 16);
+    f.column(x, 45.816, 0, 0.048, 0.049, 0.94, M.metal, iron);
+  }
   f.column(0, 46, 0, 0.093, 0.08, 1.12, M.metal, iron);
   f.box(0, 46.812, 0, 3.54, 0.245, 3.54, M.metal, iron);
   hip(f, 46.93, 1.79, 1.79, 48.63, 1.08, 1.08, M.metal, copper);
@@ -133,12 +266,7 @@ function gate(mesh, { uv, block, lights }) {
       if (!s)
         f.face([x, y, 0.021], [x2, y2, 0.021], [x2, y2, -d], [x, y, -d], M.plaster, 0xc3b7a2, null, 0.38);
     }
-    for (const x of [-2.55, 0, 2.55]) {
-      windowUnit(g, x, 7.87, 0.95, 1.48, 0, uv, false);
-      for (const a of [-1, 1])
-        g.plane(x + 0.799 * a, 7.87, 0.139, 0.519, 1.562, M.print, 0xffffff, uv.shutter1);
-    }
-    g.plane(0, 6.49, 0.058, 0.87, 1.03, M.print, 0xffffff, uv.arms);
+    gatePhoto(g, s, arch);
     g.box(0.218 * dir, 9.13, 0.063, right - left + 0.22, 0.252, 0.3, M.granite, limestone);
     g.box(0.218 * dir, 9.39, 0.093, right - left + 0.61, 0.19, 0.57, M.metal, iron);
     lantern(g, dir * 3.04, 3.97, lights);

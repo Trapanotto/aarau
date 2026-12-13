@@ -190,7 +190,11 @@ void main(){
     vec2 st=vec2(pos.x-pos.z,pos.y)*.36;
     vec2 bump=texture(pbrTex,vec3(st,3.)).rg*2.-1.;
     n=normalize(geo+vec3(geo.z*bump.x,bump.y,-geo.x*bump.x)*.17);
-    base*=rgb*(photo==4||photo==9?1.54:1.085);
+    base*=rgb*(photo==4||photo==9?1.54:photo==18?1.39:1.085);
+    if(photo>=12&&photo<=15||photo==19){
+      base=pow(base,vec3(1.19))*.93;
+      gloss=.008;
+    }
     if(mat>=50)emit=rgb*rgb*vec3(.96,.79,.51)*(.12+dusk*1.12);
   }else if(mat==25||mat==26||mat==28){
     vec4 label=texture(shopTex,uv);
@@ -244,6 +248,8 @@ void main(){
   }
   vec3 diffuse=base*base*(ambient+local+sunColor*shadow*ndl)*(1.-metal*.53);
   if(mat==2 || mat==7)diffuse*=.76;
+  if((mat>=42&&mat<=45)||mat==49)diffuse*=1.-.56*shadow*ndl*min(1.,sunColor.r);
+  if(mat==44)diffuse*=.48;
   vec3 col=diffuse+emit+sunColor*min(3.,spec*f0)*shadow*ndl;
   if((mat>=10&&mat<=14)||mat==23){
     bool shop=mat>=11&&mat<=14;
@@ -259,13 +265,14 @@ void main(){
     vec3 virtualHit=pos+refl*(13.6/max(.53,abs(dot(geo,refl))));
     vec3 reflectedDir=normalize(virtualHit-probeEye);
     vec3 reflection=pass==2?sky(refl)*.196:decode(textureLod(probe,reflectedDir,shop?1.37:2.16).rgb);
+    reflection=mix(reflection,vec3(dot(reflection,vec3(.29,.58,.13))),.35);
     vec3 glass=vec3(.866,.954,1.)*reflection*((shop?.147:.237)+.56*fres);
     float curtain=.5+.43*sin(uv.x*47.);
     col=glass+inside*inside*bright*(1.-fres)*vec3(1.,.852,.67);
     if(!shop)col+=ambient*vec3(.118,.099,.082)*curtain*(.48+smoothstep(.27,.5,abs(uv.x-.5)));
     col=col*base+.009*skyColor*(1.-dusk);
   }
-  if(mat>=30&&pass!=2){
+  if(mat>=30&&pass!=2&&!(mat>=42&&mat<=44||mat==49)){
     float glazing=mat>=50?.17:.061*(1.-smoothstep(.23,.52,dot(base,vec3(.3))));
     col+=decode(textureLod(probe,refl,1.36).rgb)*glazing*(.46+fres);
   }

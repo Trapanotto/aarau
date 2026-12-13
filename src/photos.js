@@ -71,4 +71,42 @@ export const sources = [
     by: 'JoachimKohler-HB',
     version: '4.0',
   },
+  {
+    key: 70,
+    title: 'AAR001, Oberer Torturm, von Süden Aargau 20240407 0056.jpg',
+    by: 'Tilman2007',
+    version: '4.0',
+  },
+  {
+    key: 72,
+    title: 'AAR001, Oberer Torturm, von Süden Aargau 20240407 0058.jpg',
+    by: 'Tilman2007',
+    version: '4.0',
+  },
+  {
+    key: 73,
+    title: 'AAR001, Oberer Torturm, von Süden Aargau 20240407 0059.jpg',
+    by: 'Tilman2007',
+    version: '4.0',
+  },
+  {
+    key: 78,
+    title: 'AAR001, Oberes Tor, von Süden Aargau 20240407 0061.jpg',
+    by: 'Tilman2007',
+    version: '4.0',
+  },
+  {
+    key: 76,
+    title: 'AAR001, Oberes Tor, von Norden Aargau 20240407 0062.jpg',
+    by: 'Tilman2007',
+    version: '4.0',
+  },
+  { key: 97, title: 'Vordere Vorstadt.jpg', by: 'Sandro Senn', version: '3.0' },
+  { key: 108, title: 'Saxerhaus.jpg', by: 'Sandro Senn', version: '3.0' },
+  {
+    key: 69,
+    title: 'AAR001, Oberer Torturm, von Osten Aargau 20240407 0042.jpg',
+    by: 'Tilman2007',
+    version: '4.0',
+  },
 ];

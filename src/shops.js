@@ -1,6 +1,9 @@
 // Building keys refer to the 2024 swissBUILDINGS3D tile. Street numbers are
 // independent of those keys. Each shop defines its own front rather than a random slot.
 export const shops = {
+  447: [7, 'Zum Gmüesrad', 0xffefda, 0, 2, 'market', '#233d27', '#f9e9cb'],
+  490: [3, 'BOUTIQUE', 0xf0e6dc, 0x82786c, 4, 'fashion', '#ecebe2', '#30353a'],
+  394: [5, '', 0xe4ad90, 0xede5de, 5, 'studio', '#cec0ae', '#332c2a'],
   24: [10, 'ROLLIN’ ROCK', 0xe6dcc6, 0x703027, 4, 'fashion', '#272322', '#f5f1db'],
   747: [8, 'Zum Schwert', 0xf2eadd, 0x556961, 5, 'studio', '#e3ddce', '#393532'],
   100: [6, 'byro', 0xe4d3ba, 0x404d51, 4, 'cafe', '#282e2d', '#f3ebd8'],
