@@ -118,4 +118,7 @@ export const sources = [
     by: 'JoachimKohler-HB',
     version: '4.0',
   },
+  { key: 331, title: 'AAR067, Rain 18 Aargau 20240407 0047.jpg', by: 'Tilman2007', version: '4.0' },
+  { key: 336, title: 'AAR068, Rain 20 Aargau 20240407 0049.jpg', by: 'Tilman2007', version: '4.0' },
+  { key: 335, title: 'AAR068, Rain 20 Aargau 20240407 0045.jpg', by: 'Tilman2007', version: '4.0' },
 ];

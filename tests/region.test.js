@@ -1,3 +1,5 @@
+import { rainRow, rainLevel } from '../src/rain-row.js';
+import { Mesh } from '../src/mesh.js';
 import { stationDirectory, stationLocal, stationPoint, inSquare, units } from '../src/station-data.js';
 import { buildStation, platformLevel, stationGround } from '../src/station.js';
 import { move } from '../src/world.js';
@@ -135,4 +137,41 @@ test('Einträge auf Stadtebene und beide Betriebe am Rain 16 bleiben auffindbar'
   const details = JSON.parse(data('details'));
   assert.equal(details.length, 1086);
   for (const [, x, z, t] of details) assert.ok([x, z, t].every(Number.isFinite));
+});
+
+test('Rain 18 und 20 schliessen an 16 und 22 an und lassen den Gehweg frei', () => {
+  const solids = JSON.parse(readFileSync(new URL('../public/assets/city.json', import.meta.url)))[0];
+  const edges = (id) => solids.find(([key]) => key === id)[1];
+  const world = { region: { sample: () => 135 }, colliders: [] };
+  rainRow(new Mesh(), world);
+  const front18 = world.colliders.find(([, , x, z]) => x === -19.6 && z === 104.757);
+  const front20 = world.colliders.find(
+    ([, startZ, x, z]) => startZ > z && x === front18[0] && z === front18[1],
+  );
+  assert.ok(edges(262).some(([x, z]) => x === front18[2] && z === front18[3]));
+  assert.ok(edges(605).some(([x, z]) => x === front20[0] && z === front20[1]));
+  world.colliders.push(...edges(262), ...edges(605));
+  for (const [a, b, c, d] of [front18, front20]) {
+    const x = (a + c) / 2,
+      z = (b + d) / 2,
+      len = Math.hypot(c - a, d - b);
+    const nx = (b - d) / len,
+      nz = (c - a) / len;
+    let p = [x + nx * 3, z + nz * 3];
+    for (let i = 0; i < 80; i++) p = move(world, ...p, -nx * 0.065, -nz * 0.065);
+    const distance = (p[0] - x) * nx + (p[1] - z) * nz;
+    assert.ok(distance > 0.3 && distance < 0.32);
+    assert.equal(rainLevel(...p, 0.5) > 1.4, a === front18[0]);
+  }
+  let p = [-16.9, 104.9];
+  for (let i = 0; i < 200; i++) p = move(world, ...p, -0.032, 0.095);
+  assert.ok(p[1] > 123.8 && Math.abs(p[0] + 23.3) < 0.01);
+  const rows = stationDirectory(catalog.shops);
+  for (const [no, name] of [
+    ['18', 'Kim Strebel Architekten'],
+    ['20', 'farfalla'],
+  ]) {
+    const row = rows.find((r) => r.street === 'Rain' && r.no === no && r.name === name);
+    assert.deepEqual(move(world, ...row.view.slice(0, 2), 0, 0), row.view.slice(0, 2));
+  }
 });

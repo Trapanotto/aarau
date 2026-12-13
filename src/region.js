@@ -1,3 +1,4 @@
+import { rainLevel } from './rain-row.js';
 import { Mesh, M, Frame, tint } from './mesh.js';
 import { hypot, clamp, mix, cos, sin, PI, rng, min, max } from './math.js';
 
@@ -415,7 +416,7 @@ export function connectCity(gl, world, region) {
         if (hypot(x - mix(a, u, t), z - mix(b, v, t)) < w * 0.5 + 0.245) y = max(y, mix(y0, y1, t));
       }
     }
-    return platformLevel(x, z, y);
+    return platformLevel(x, z, rainLevel(x, z, y));
   };
   let station = null;
   const abs = Math.abs;

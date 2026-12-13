@@ -170,6 +170,8 @@ export function makeFacade(mesh, side, detail, world) {
     mz = (z + z2) * 0.5;
   const y = height(mx, mz),
     h = top - y;
+  // Shared walls with Rain 18 and 20 have no street windows.
+  if ((id === 262 && z2 > z && x2 > x) || (id === 605 && x2 < x && z2 < z && z < 124)) return;
   if (id === 709 && w > 32) return;
   if (id === 95 || id === 571 || id === 145) return;
   if (w < 2.15 || h < 2.75 || id === 201) return;

@@ -300,8 +300,10 @@ void main(){
       base=pow(base,vec3(1.19))*.93;
       gloss=.008;
     }
-    if(mat>=50)emit=rgb*rgb*vec3(.96,.79,.51)*(.12+dusk*1.12);
-    if(mat>=70){
+    if(mat>=50&&mat<74)emit=rgb*rgb*vec3(.96,.79,.51)*(.12+dusk*1.12);
+    if(mat==75&&uv.y>.778&&uv.y<.865&&uv.x>.30&&uv.x<.59)
+      emit=rgb*rgb*vec3(1.,.88,.65)*(.09+.85*dusk);
+    if(mat>=70&&mat<74){
        n=geo;emit=rgb*rgb*vec3(.92,.96,1.)*(.178+.119*dusk);
        if(mat==70){rough=.24;gloss=.072;base*=.86;}
        if(mat==71){
@@ -383,7 +385,7 @@ void main(){
   }
   vec3 diffuse=base*base*(ambient+local+sunColor*shadow*ndl)*(1.-metal*.53);
   if(mat==2 || mat==7)diffuse*=.76;
-  if((mat>=42&&mat<=45)||mat==49)diffuse*=1.-.56*shadow*ndl*min(1.,sunColor.r);
+  if((mat>=42&&mat<=45)||mat==49||mat>=74)diffuse*=1.-.56*shadow*ndl*min(1.,sunColor.r);
   if(mat==44)diffuse*=.48;
   vec3 col=diffuse+emit+sunColor*min(3.,spec*f0)*shadow*ndl;
   if((mat>=10&&mat<=14)||mat==23){
@@ -408,7 +410,7 @@ void main(){
     col=col*base+.009*skyColor*(1.-dusk);
   }
   if(mat>=30&&pass!=2&&!(mat>=42&&mat<=44||mat==49)){
-    float glazing=mat==70?.243:mat==71?.028:mat==73?.069:mat>=50?.17:.061*(1.-smoothstep(.23,.52,dot(base,vec3(.3))));
+    float glazing=mat==70?.243:mat==71?.028:mat==73?.069:mat>=50&&mat<74?.17:.061*(1.-smoothstep(.23,.52,dot(base,vec3(.3))));
     col+=decode(textureLod(probe,refl,1.36).rgb)*glazing*(.46+fres);
   }
   if((metal>0.||mat==19)&&pass!=2){

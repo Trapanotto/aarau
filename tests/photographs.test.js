@@ -6,6 +6,7 @@ import { buildStation } from '../src/station.js';
 import { Mesh } from '../src/mesh.js';
 import { sources } from '../src/photos.js';
 import { makeFacade } from '../src/facades.js';
+import { rainRow } from '../src/rain-row.js';
 import { landmarks } from '../src/landmarks.js';
 import { groundMap } from '../src/math.js';
 import { shops } from '../src/shops.js';
@@ -32,6 +33,7 @@ test('Jede referenzierte Fotografie ist vorhanden und wird innerhalb ihrer Bildg
     block: () => {},
   };
   landmarks(mesh, world);
+  rainRow(mesh, world);
   for (const side of JSON.parse(read('city.json'))[1]) {
     if (shops[side[0]] || [268, 545, 355, 664].includes(side[0])) makeFacade(mesh, side, true, world);
   }

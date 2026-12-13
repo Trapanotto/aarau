@@ -40,7 +40,15 @@ Das Modell kombiniert Gebäudekonturen, OSM-Grundrisse auf Stadtebene und vier w
 
 Für das Ladenverzeichnis am Platz wurden OpenStreetMap und der [SBB-Bahnhofplan vom Januar 2025](https://company.sbb.ch/content/dam/infrastruktur/trafimage/bahnhofplaene/plan-aarau-a4.pdf) abgeglichen. Ergänzende Einträge stammen von [Ombak Coffee](https://www.omniacoffee.ch/contact-us) und [DAO asian eatery](https://www.sbb.ch/de/reiseinformationen/bahnhoefe/bahnhof-finden/bahnhof-aarau/geschaefte/shop-detail.html/geo-dao-asian-eatery-92df). Die Unterteilung der Schaufenster ist eine Annäherung an die jeweilige Lage auf Stadtebene. Das Verzeichnis ist keine Garantie für eine aktuelle Vermietung.
 
+## Rain 16 bis 20
+
 «Rain 16» und die Suche nach «MKPHOTO» führen zum gemeinsamen Haus von [MKPHOTO](https://www.mkphoto.ch/impressum) und [BottoniPiù](https://bottoni.ch/impressum). Die Haustür und die Beschilderung sind frei gestaltet. Die Adresse wurde im [amtlichen Gebäudeadressverzeichnis](https://api3.geo.admin.ch/rest/services/api/SearchServer?searchText=Rain%2016%205000%20Aarau&type=locations&origins=address&sr=2056&limit=2) geprüft.
+
+Links vom Eingang am Rain 16 folgen [Rain 18](https://www.openstreetmap.org/way/400224820) mit der begehbaren Freitreppe und [Rain 20](https://www.openstreetmap.org/way/400224819) mit dem bemalten Dachbogen. Die Grundrisse aus OpenStreetMap sind an die Nachbarhäuser angepasst. Für die Strassenseite und die Dachuntersicht dienen [drei Fotografien von Tilman2007](FOTOS.md) als Texturen. Die Höhen, Dachformen, Hofseiten und Auslagen sind angenähert. Über M findet die Suche auch [Kim Strebel Architekten](https://www.openstreetmap.org/node/1675849855) und [farfalla](https://www.farfalla.ch/pages/filialen).
+
+[Häuserzeile am Rain](previews/Rain-16-20.jpg) · [Blick nach links vom Eingang](previews/MKPHOTO-Links.jpg)
+
+## Stadtmöbel
 
 In den Quartieren kommen 1’086 weitere OSM-Punkte für Fussgängerübergänge, Ampeln, Bushaltestellen, Veloständer, Hydranten, Abfallkübel, Briefkästen und Poller hinzu. Die Modelle und ihre Ausrichtung sind vereinfacht. Balkone und Bepflanzung leitet die Engine aus der jeweiligen Fassade ab.
 
@@ -82,7 +90,7 @@ Der Test verwendet die lokal gespeicherten Daten. Die Entwicklungsabhängigkeite
 - © swisstopo. [swissBOUNDARIES3D](https://www.swisstopo.admin.ch/de/landschaftsmodell-swissboundaries3d) für die Gemeindegrenze, [SWISSIMAGE](https://www.swisstopo.admin.ch/de/orthobilder-swissimage-10-cm) und swissALTI3D im 2-m-Raster für die Umgebung. Die verwendeten Gebäudekacheln stammen aus der Ausgabe 2024. [Liste der Geodaten](tools/region_sources.json).
 - Geschäfte, Strassenachsen, Flächen, Brunnen, Bäume und Bänke © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright). Die abgeleiteten Daten in public/assets/streets.json, public/assets/lanes.bin, [public/assets/businesses.json](public/assets/businesses.json) und den Stadtdateien features.bin, details.bin, materials.bin und surface.bin in public/region werden unter der [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/) bereitgestellt.
 - [Poly Haven](https://polyhaven.com/license) stellt die verwendeten Materialkarten und Umgebungspanoramen unter CC0 bereit. Alle Assetnamen stehen in tools/pack.mjs.
-- Als visuelle Referenzen dienten das [Denkmalschutzinventar des Kantons Aargau](https://www.ag.ch/denkmalpflege/suche/detail.aspx?ID=1160), die Ansichten des [Oberen Turms](https://de.wikipedia.org/wiki/Oberer_Turm_(Aarau)) und des [Rathauses](https://de.wikipedia.org/wiki/Rathaus_Aarau) sowie die [Informationen zur Aarauer Altstadt](https://www.aarauinfo.ch/ausflug/aarau-auf-eigene-faust-entdecken). Die 24 verwendeten Fotografien von Wikimedia Commons sind mit Urheber, Lizenz und Bearbeitung in [FOTOS.md](FOTOS.md) dokumentiert. Die Bildnachweise gelten auch für die im Rundgang sichtbaren Fotoausschnitte und die Vorschaubilder.
+- Als visuelle Referenzen dienten das [Denkmalschutzinventar des Kantons Aargau](https://www.ag.ch/denkmalpflege/suche/detail.aspx?ID=1160), die Ansichten des [Oberen Turms](https://de.wikipedia.org/wiki/Oberer_Turm_(Aarau)) und des [Rathauses](https://de.wikipedia.org/wiki/Rathaus_Aarau) sowie die [Informationen zur Aarauer Altstadt](https://www.aarauinfo.ch/ausflug/aarau-auf-eigene-faust-entdecken). Die 27 verwendeten Fotografien von Wikimedia Commons sind mit Urheber, Lizenz und Bearbeitung in [FOTOS.md](FOTOS.md) dokumentiert. Die Bildnachweise gelten auch für die im Rundgang sichtbaren Fotoausschnitte und die Vorschaubilder.
 - Die OSM-Geschäftsnamen stammen aus dem [OSM-Extrakt für den Aargau](https://download.openstreetmap.fr/extracts/europe/switzerland/). Die Suche stellt keine Live-Abfragen.
 
 ## Optionale Aufbereitung

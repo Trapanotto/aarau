@@ -55,6 +55,26 @@ export function stationDirectory(rows) {
     view: [-15.89, 104.8, -1.203],
     pitch: -0.05,
   });
+  entries.set('n1675849855', {
+    id: 'n1675849855',
+    name: 'Kim Strebel Architekten',
+    x: -23.137,
+    z: 107.472,
+    street: 'Rain',
+    no: '18',
+    view: [-14.02, 112.29, -1.24],
+    pitch: 0.265,
+  });
+  entries.set('farfalla', {
+    id: 'farfalla',
+    name: 'farfalla',
+    street: 'Rain',
+    no: '20',
+    x: -25.64,
+    z: 118.6,
+    view: [-17.33, 121.3, -1.26],
+    pitch: 0.23,
+  });
   return [...entries.values()];
 }
 export function stationAtlas(ctx, paint, rect, text) {

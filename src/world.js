@@ -3,6 +3,7 @@ import { Mesh, Frame, M, tint } from './mesh.js';
 import { groundMap, rng, PI, hypot, cos, sin, clamp, max, min } from './math.js';
 import { colorFor, makeFacade } from './facades.js';
 import { streetDetails } from './street.js';
+import { rainRow } from './rain-row.js';
 import { landmarks } from './landmarks.js';
 
 function terrain(gl, height) {
@@ -173,6 +174,7 @@ export function buildWorld(gl, { city, triangles, heights, streets, uv, region, 
     }
   }
   landmarks(cityMesh, world);
+  rainRow(cityMesh, world);
   furniture(cityMesh, world, streets[0]);
   streetDetails(cityMesh, world);
   const extension = region ? connectCity(gl, world, decodeCity(region)) : null;
